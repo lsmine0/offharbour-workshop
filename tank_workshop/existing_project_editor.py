@@ -6,6 +6,7 @@ before publishing it into the *same* Scene object. No project bootstrap runs.
 """
 from copy import deepcopy
 import numpy as np
+import shiboken6
 from PySide6.QtWidgets import QDialog, QPushButton, QComboBox, QMenu
 
 from .core import Node, compose, set_matrix
@@ -326,6 +327,10 @@ class ExistingProjectEditor(PartAssemblyWizard):
         super().done(result)
 
     def _refresh_animated_items(self):
+        # Called from the yaw timer; if the dialog (or its preview viewport)
+        # is being torn down, touching it aborts with "none_dealloc".
+        if not shiboken6.isValid(self) or not shiboken6.isValid(getattr(self, 'preview_viewport', None)):
+            return False
         self._update_viewport(reframe=False)
         return bool(self._instances)
 

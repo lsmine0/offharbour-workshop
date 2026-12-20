@@ -2866,6 +2866,10 @@ class PartAssemblyWizard(QDialog):
                 part.get('label'), part.get('role'))
 
     def _update_viewport(self, reframe=True):
+        # Refresh entry point for the yaw/pitch timers; bail if the dialog or
+        # its preview viewport is already torn down.
+        if not shiboken6.isValid(self) or not shiboken6.isValid(getattr(self, 'preview_viewport', None)):
+            return
         items = []
         scene = self._scene
         for instance in self._instances:
