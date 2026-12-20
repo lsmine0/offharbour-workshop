@@ -164,8 +164,12 @@ class Viewport(QOpenGLWidget):
                     button.setParent(parent)
         x=max(4,self.width()-158)
         for index,name in enumerate(('right','left','top','bottom','front','back')):
-            self.navigation_buttons[name].setGeometry(self.pos().x()+x+(index%2)*50,self.pos().y()+8+(index//2)*27,48,25)
-        self.navigation_buttons['projection'].setGeometry(self.pos().x()+x+102,self.pos().y()+8,48,79)
+            button = self.navigation_buttons.get(name)
+            if shiboken6.isValid(button):
+                button.setGeometry(self.pos().x()+x+(index%2)*50,self.pos().y()+8+(index//2)*27,48,25)
+        button = self.navigation_buttons.get('projection')
+        if shiboken6.isValid(button):
+            button.setGeometry(self.pos().x()+x+102,self.pos().y()+8,48,79)
     def resizeEvent(self,event):
         if not shiboken6.isValid(self):
             return
@@ -183,7 +187,12 @@ class Viewport(QOpenGLWidget):
     def _navigation_changed(self):
         if not shiboken6.isValid(self):
             return
-        self.navigation_buttons['projection'].setText('Ortho' if self.ortho else 'Persp')
+        # The navigation buttons are siblings of the GL widget now, so they
+        # have an independent lifetime; a dead button wrapper aborts on
+        # setText with "none_dealloc".
+        button = self.navigation_buttons.get('projection')
+        if shiboken6.isValid(button):
+            button.setText('Ortho' if self.ortho else 'Persp')
         if shiboken6.isValid(getattr(self, 'axis_navigator', None)):
             self.axis_navigator.update()
         self.update()
