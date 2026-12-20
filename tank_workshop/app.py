@@ -91,7 +91,7 @@ class Window(QMainWindow):
         self.scene.settings.update(export_normal_sign=-1,normal_conversion_rule='wot_N_only_v1')
         from .gui_presets import apply_gui_preset
         apply_gui_preset(self.scene)
-        self.viewport=Viewport();self.viewport.allow_local_rotation=True;self.setCentralWidget(self.viewport);self.viewport.picked.connect(self.pick)
+        self.viewport=Viewport(self);self.viewport.allow_local_rotation=True;self.setCentralWidget(self.viewport);self.viewport.picked.connect(self.pick)
         self.viewport.setToolTip(self.viewport.toolTip()+'\nR → Z: world Z; R → Z → Z: local Z (same for X/Y); multi-select uses the local axis of the last-selected object')
         self.viewport.extended_picked.connect(lambda uid:self.pick(uid,extend=True))
         self.viewport.add_requested.connect(self.show_add_menu)

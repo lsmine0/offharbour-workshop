@@ -14,6 +14,7 @@ from .i18n import trs
 from PySide6.QtWidgets import (QDialog, QHBoxLayout, QVBoxLayout, QLabel,
     QPushButton, QDoubleSpinBox, QSpinBox, QCheckBox, QComboBox, QFormLayout, QWidget)
 from PySide6.QtGui import QKeySequence, QShortcut
+import shiboken6
 from OpenGL import GL as gl
 from .viewport import Viewport
 
@@ -271,6 +272,11 @@ class ArmorViewport(Viewport):
         self.setToolTip(trs('左键选择 · Ctrl+左键多选 · A 全选 · Tab 切换模式 · 中键旋转 · Shift+中键平移 · 滚轮缩放 · F 聚焦'))
 
     def set_items(self, items):
+        # Bail before touching buffers when this widget is a dead wrapper;
+        # the base class already guards itself, but the buffer rebuild below
+        # would still run and abort with "none_dealloc".
+        if not shiboken6.isValid(self):
+            return
         super().set_items(items)
         self._face_buffers = {}
         self._plate_buffers = {}
@@ -331,6 +337,8 @@ class ArmorViewport(Viewport):
         super().frame_all(self.items + (self.references if self.show_reference else []))
 
     def paintGL(self):
+        if not shiboken6.isValid(self):
+            return
         gl.glClearColor(.10, .115, .14, 1)
         gl.glClear(gl.GL_COLOR_BUFFER_BIT | gl.GL_DEPTH_BUFFER_BIT)
         self._camera()

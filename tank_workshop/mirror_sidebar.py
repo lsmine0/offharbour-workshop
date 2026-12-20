@@ -1,5 +1,6 @@
 """Blender-style live mirror operator sidebar for scene-backed viewports."""
 from copy import deepcopy
+import shiboken6
 from PySide6.QtCore import QEvent, Qt
 from .i18n import trs
 from PySide6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QLabel, QCheckBox,
@@ -10,7 +11,14 @@ from .mirror_transform import build_mirror_candidate, mirror_preview_transforms
 class MirrorSidebar(QFrame):
     def __init__(self, viewport, scene_getter, selected_getter, commit_callback,
                  active_getter=None, id_map=None):
-        super().__init__(viewport)
+        # Never parent a Qt widget to a QOpenGLWidget: children are composited
+        # inside the GL surface and their QPainter calls abort with
+        # "none_dealloc" when another GL context is current (modal dialogs).
+        # Be a sibling of the viewport instead, positioned against the
+        # viewport's parent (falling back to the viewport itself only while
+        # it is still parentless, e.g. during construction).
+        anchor = viewport.parent() if viewport.parent() is not None else viewport
+        super().__init__(anchor)
         self.viewport = viewport
         self.scene_getter = scene_getter
         self.selected_getter = selected_getter
@@ -57,17 +65,25 @@ class MirrorSidebar(QFrame):
         self.hide()
 
     def eventFilter(self, watched, event):
-        if watched is self.viewport and event.type() == QEvent.Type.Resize:
+        if watched is self.viewport and event.type() == QEvent.Type.Resize \
+                and shiboken6.isValid(self.viewport):
             self._position()
         return super().eventFilter(watched, event)
 
     def _position(self):
-        self.setGeometry(max(0, self.viewport.width()-278), 140,
+        if not shiboken6.isValid(self.viewport):
+            return
+        # Sibling of the viewport: coordinates are in the shared parent's
+        # space, so offset by the viewport's position when the sidebar was
+        # not parented to the viewport itself.
+        offset = self.viewport.pos() if self.parent() is not self.viewport \
+            else type(self.viewport.pos())(0, 0)
+        self.setGeometry(max(0, self.viewport.width()-278) + offset.x(), 140 + offset.y(),
                          min(270, self.viewport.width()), max(150, self.viewport.height()-148))
         self.raise_()
 
     def context_menu(self, global_pos):
-        if not self.selected_getter():
+        if not shiboken6.isValid(self.viewport) or not self.selected_getter():
             return
         menu = QMenu(self.viewport)
         menu.addAction('Mirror…').triggered.connect(self.open_for_selection)
@@ -89,7 +105,7 @@ class MirrorSidebar(QFrame):
         return True
 
     def update_preview(self, *args):
-        if self._source is None:
+        if self._source is None or not shiboken6.isValid(self.viewport):
             return
         self._candidate = None
         try:
@@ -118,11 +134,14 @@ class MirrorSidebar(QFrame):
             self.error.setText(trs('预览尚未写入工程；确认组合后应用。'))
             return True
         except (ValueError, KeyError, TypeError) as exc:
-            self.viewport.set_preview_transforms({})
+            if shiboken6.isValid(self.viewport):
+                self.viewport.set_preview_transforms({})
             self.error.setText(str(exc)); self.apply_button.setEnabled(False)
             return False
 
     def apply(self):
+        if not shiboken6.isValid(self.viewport):
+            return False
         if not self.update_preview() or self._candidate is None:
             return False
         if not any(box.isChecked() for box in self.axes.values()):
@@ -137,6 +156,7 @@ class MirrorSidebar(QFrame):
         return True
 
     def cancel(self):
-        self.viewport.set_preview_transforms({})
+        if shiboken6.isValid(self.viewport):
+            self.viewport.set_preview_transforms({})
         self._source = None; self._candidate = None
         self.hide()

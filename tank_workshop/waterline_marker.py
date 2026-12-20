@@ -177,7 +177,7 @@ class Window(QMainWindow):
         self.setWindowTitle(trs('ZBD86 吃水线标记 — 工坊'))
         self.scene, self.triangles = scene, triangles
         self.base_items, self.base_triangles = scene_items(scene)
-        self.viewport = MarkerViewport()
+        self.viewport = MarkerViewport(self)
         self.viewport.triangles = triangles
         self.setCentralWidget(self.viewport)
         lo = triangles.reshape(-1, 3).min(0) if len(triangles) else np.zeros(3)

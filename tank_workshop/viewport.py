@@ -153,14 +153,16 @@ class Viewport(QOpenGLWidget):
         # modal wizard's second GL context is current.  Reparent (once the
         # Viewport has a real parent) and position relative to that parent.
         parent=self.parent()
-        if parent is not None and self.axis_navigator.parent() is not parent:
-            self.axis_navigator.setParent(parent)
-        self.axis_navigator.move(self.pos().x()+max(4,self.width()-254), self.pos().y()+6)
+        navigator = getattr(self, 'axis_navigator', None)
+        if shiboken6.isValid(navigator):
+            if parent is not None and navigator.parent() is not parent:
+                navigator.setParent(parent)
+            navigator.move(self.pos().x()+max(4,self.width()-254), self.pos().y()+6)
         # Same for the navigation buttons: keep them as siblings, not children
         # of the GL widget.
         if parent is not None:
             for button in self.navigation_buttons.values():
-                if button.parent() is not parent:
+                if shiboken6.isValid(button) and button.parent() is not parent:
                     button.setParent(parent)
         x=max(4,self.width()-158)
         for index,name in enumerate(('right','left','top','bottom','front','back')):
@@ -238,6 +240,8 @@ class Viewport(QOpenGLWidget):
         eye,forward,right,up=self.camera_basis()
         gluLookAt(*eye,*(eye+forward),*up)
     def paintGL(self):
+        if not shiboken6.isValid(self):
+            return
         bg=(.10,.115,.14,1) if self.mode=='hangar' else (.29,.36,.42,1)
         glClearColor(*bg); glClear(GL_COLOR_BUFFER_BIT|GL_DEPTH_BUFFER_BIT); self._camera()
         glDisable(GL_LIGHTING); glDisable(GL_TEXTURE_2D)
@@ -600,6 +604,8 @@ class Viewport(QOpenGLWidget):
             return
         self.distance=max(.02,self.distance*math.exp(-e.angleDelta().y()/120*.12));self.update()
     def keyPressEvent(self,e):
+        if not shiboken6.isValid(self):
+            return
         if self.modal_transform is not None:
             if e.isAutoRepeat():return
             key=e.key()
