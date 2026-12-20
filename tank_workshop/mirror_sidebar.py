@@ -1,0 +1,142 @@
+"""Blender-style live mirror operator sidebar for scene-backed viewports."""
+from copy import deepcopy
+from PySide6.QtCore import QEvent, Qt
+from .i18n import trs
+from PySide6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QLabel, QCheckBox,
+    QComboBox, QPushButton, QScrollArea, QWidget, QMenu)
+from .mirror_transform import build_mirror_candidate, mirror_preview_transforms
+
+
+class MirrorSidebar(QFrame):
+    def __init__(self, viewport, scene_getter, selected_getter, commit_callback,
+                 active_getter=None, id_map=None):
+        super().__init__(viewport)
+        self.viewport = viewport
+        self.scene_getter = scene_getter
+        self.selected_getter = selected_getter
+        self.commit_callback = commit_callback
+        self.active_getter = active_getter
+        self.id_map = id_map
+        self._source = None
+        self._ids = []
+        self._active = None
+        self._candidate = None
+        self.setObjectName('mirror_sidebar')
+        self.setStyleSheet('#mirror_sidebar { background:#29313d; color:#eeeeee; border:1px solid #66768a; border-radius:5px; }')
+        self.setFrameShape(QFrame.Shape.StyledPanel)
+        root = QVBoxLayout(self)
+        self.heading = QLabel(trs('镜像'), self)
+        root.addWidget(self.heading)
+        scroll = QScrollArea(self); scroll.setWidgetResizable(True)
+        content = QWidget(scroll); form = QVBoxLayout(content)
+        axes = QHBoxLayout()
+        self.axes = {}
+        for axis in 'XYZ':
+            box = QCheckBox(axis, self); box.setObjectName('mirror_axis_'+axis.lower())
+            box.setChecked(axis == 'X'); axes.addWidget(box); self.axes[axis] = box
+            box.toggled.connect(self.update_preview)
+        form.addWidget(QLabel(trs('镜像轴（可组合）'), self)); form.addLayout(axes)
+        self.space = QComboBox(self); self.space.setObjectName('mirror_space')
+        self.space.addItem(trs('世界坐标轴'), trs('世界')); self.space.addItem(trs('活动对象局部轴'), trs('局部'))
+        form.addWidget(self.space)
+        self.pivot = QComboBox(self); self.pivot.setObjectName('mirror_pivot')
+        for label, value in [('Midpoint of selected object axes', 'median'), ('Active object pivot', 'active'), ('World origin', 'world')]:
+            self.pivot.addItem(label, value)
+        form.addWidget(self.pivot)
+        self.space.currentIndexChanged.connect(self.update_preview)
+        self.pivot.currentIndexChanged.connect(self.update_preview)
+        self.error = QLabel('', self); self.error.setWordWrap(True); form.addWidget(self.error)
+        form.addStretch(); scroll.setWidget(content); root.addWidget(scroll, 1)
+        buttons = QHBoxLayout()
+        self.apply_button = QPushButton(trs('应用镜像'), self); self.apply_button.setObjectName('mirror_apply')
+        cancel = QPushButton(trs('取消'), self)
+        buttons.addWidget(self.apply_button); buttons.addWidget(cancel); root.addLayout(buttons)
+        self.apply_button.clicked.connect(self.apply)
+        cancel.clicked.connect(self.cancel)
+        self.viewport.installEventFilter(self)
+        self.hide()
+
+    def eventFilter(self, watched, event):
+        if watched is self.viewport and event.type() == QEvent.Type.Resize:
+            self._position()
+        return super().eventFilter(watched, event)
+
+    def _position(self):
+        self.setGeometry(max(0, self.viewport.width()-278), 140,
+                         min(270, self.viewport.width()), max(150, self.viewport.height()-148))
+        self.raise_()
+
+    def context_menu(self, global_pos):
+        if not self.selected_getter():
+            return
+        menu = QMenu(self.viewport)
+        menu.addAction('Mirror…').triggered.connect(self.open_for_selection)
+        menu.exec(global_pos)
+
+    def open_for_selection(self):
+        self.cancel()
+        self._source = self.scene_getter()
+        self._snapshot_nodes = deepcopy(self._source.nodes)
+        self._snapshot_settings = deepcopy(self._source.settings)
+        self._ids = list(dict.fromkeys(self.selected_getter()))
+        if not self._ids:
+            return False
+        self._active = self.active_getter() if self.active_getter else self._ids[-1]
+        if self._active not in self._source.nodes:
+            self._active = self._ids[-1]
+        self.heading.setText('Mirror · %d selected objects' % len(self._ids))
+        self.show(); self._position(); self.update_preview()
+        return True
+
+    def update_preview(self, *args):
+        if self._source is None:
+            return
+        self._candidate = None
+        try:
+            source = self.scene_getter()
+            if source is not self._source:
+                raise ValueError('Project has switched; please reopen the mirror sidebar.')
+            if source.nodes != self._snapshot_nodes or source.settings != self._snapshot_settings:
+                raise ValueError('Model has been modified; please reopen the mirror sidebar.')
+            chosen = [axis for axis, box in self.axes.items() if box.isChecked()]
+            candidate = build_mirror_candidate(source, self._ids, chosen,
+                pivot=self.pivot.currentData(), active_id=self._active, space=self.space.currentData())
+            transforms = mirror_preview_transforms(source, candidate)
+            if self.id_map:
+                mapping = self.id_map()
+                mapped = {}
+                for uid, delta in transforms.items():
+                    targets = mapping.get(uid, [])
+                    if isinstance(targets, str):
+                        targets = [targets]
+                    for target in targets:
+                        mapped[target] = delta
+                transforms = mapped
+            self.viewport.set_preview_transforms(transforms)
+            self._candidate = candidate
+            self.apply_button.setEnabled(bool(chosen))
+            self.error.setText(trs('预览尚未写入工程；确认组合后应用。'))
+            return True
+        except (ValueError, KeyError, TypeError) as exc:
+            self.viewport.set_preview_transforms({})
+            self.error.setText(str(exc)); self.apply_button.setEnabled(False)
+            return False
+
+    def apply(self):
+        if not self.update_preview() or self._candidate is None:
+            return False
+        if not any(box.isChecked() for box in self.axes.values()):
+            return False
+        self.viewport.set_preview_transforms({})
+        try:
+            self.commit_callback(self._candidate)
+        except (ValueError, KeyError, TypeError) as exc:
+            self.error.setText(str(exc))
+            return False
+        self._source = None; self._candidate = None; self.hide()
+        return True
+
+    def cancel(self):
+        self.viewport.set_preview_transforms({})
+        self._source = None; self._candidate = None
+        self.hide()

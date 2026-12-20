@@ -1,1 +1,11 @@
-Thumbs.db
+# virtual environment
+.venv/
+venv/
+
+# python bytecode
+__pycache__/
+*.py[cod]
+
+# runtime-generated caches / outputs (recreated on demand)
+artifacts/*
+!artifacts/.gitkeep

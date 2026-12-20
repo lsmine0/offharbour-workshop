@@ -1,0 +1,77 @@
+"""Draggable, clickable Y-up orientation gizmo for the shared viewport."""
+import numpy as np
+from PySide6.QtCore import Qt, QPointF
+from PySide6.QtGui import QColor, QPainter, QPen
+from PySide6.QtWidgets import QWidget
+from .i18n import trs
+
+
+class AxisNavigator(QWidget):
+    def __init__(self, viewport):
+        super().__init__(viewport)
+        self.viewport = viewport
+        self.setObjectName('viewport_axis_navigator')
+        self.setFixedSize(88, 88)
+        self.setToolTip(trs('拖动环绕视图；点击 X / Y / Z 端点切换为精确正交视图'))
+        self.setCursor(Qt.CursorShape.OpenHandCursor)
+        self._press = self._last = None
+        self._dragged = False
+
+    def handles(self):
+        _, forward, right, up = self.viewport.camera_basis()
+        result = []
+        for axis, name, opposite, color in [('X', 'right', 'left', '#e96b72'),
+                                           ('Y', 'top', 'bottom', '#83c85a'),
+                                           ('Z', 'front', 'back', '#669fea')]:
+            vector = np.eye(3)['XYZ'.index(axis)]
+            for sign, view in ((1, name), (-1, opposite)):
+                offset = vector * sign
+                point = QPointF(44 + float(offset @ right) * 29, 44 - float(offset @ up) * 29)
+                result.append((float(offset @ -forward), point, axis if sign == 1 else '−'+axis, view, color))
+        return sorted(result, key=lambda item: item[0])
+
+    def paintEvent(self, event):
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(30, 36, 45, 175)); painter.drawEllipse(QPointF(44,44), 42,42)
+        for depth, point, text, view, color in self.handles():
+            shade = QColor(color)
+            if depth < 0:
+                shade = shade.darker(150)
+            painter.setPen(QPen(shade, 2)); painter.drawLine(QPointF(44,44), point)
+            painter.setBrush(shade); painter.drawEllipse(point, 9,9)
+            painter.setPen(QColor('#151b22'))
+            painter.drawText(int(point.x()-10), int(point.y()-10), 20,20, Qt.AlignmentFlag.AlignCenter, text)
+
+    def mousePressEvent(self, event):
+        if event.button() == Qt.MouseButton.LeftButton:
+            self._press = self._last = event.position()
+            self._dragged = False
+            self.setCursor(Qt.CursorShape.ClosedHandCursor)
+            event.accept()
+
+    def mouseMoveEvent(self, event):
+        if self._last is None:
+            return
+        if (event.position()-self._press).manhattanLength() > 3:
+            self._dragged = True
+        if self._dragged:
+            delta = event.position()-self._last
+            self.viewport.orbit_camera(yaw=-delta.x()*.6, pitch=delta.y()*.6)
+            self.update()
+        self._last = event.position()
+        event.accept()
+
+    def mouseReleaseEvent(self, event):
+        if event.button() != Qt.MouseButton.LeftButton or self._last is None:
+            return
+        if not self._dragged:
+            hits = [item for item in self.handles() if (item[1]-event.position()).manhattanLength() <= 16]
+            if hits:
+                self.viewport.set_axis_view(hits[-1][3])
+        self._press = self._last = None
+        self.setCursor(Qt.CursorShape.OpenHandCursor)
+        self.viewport.setFocus()
+        self.update()
+        event.accept()

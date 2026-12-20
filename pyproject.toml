@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wot-tank-workshop"
+version = "2026.12.16.r3"
+description = "Desktop scene editor / mod workshop for World of Tanks assembly projects (recovered from the WoT_Workshop PyInstaller bundle)."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+license = { text = "proprietary" }
+authors = [{ name = "WoT Workshop author" }]
+dependencies = [
+    "PySide6==6.12.0",
+    "PyOpenGL==3.1.10",
+    "numpy==1.26.2",
+    "Pillow==9.5.0",
+    "imageio-ffmpeg==0.6.0",
+]
+
+[project.scripts]
+wot-workshop = "tank_workshop.app:main"
+
+[tool.setuptools.packages.find]
+include = ["tank_workshop*"]

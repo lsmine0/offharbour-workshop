@@ -1,0 +1,14 @@
+# ---------------------------------------------------------------------------
+# WoT Tank Workshop — runtime dependencies
+# Exact versions reproduced from the PyInstaller bundle WoT_Workshop_20261216_r3
+# (verified against _internal/*.dist-info METADATA). The original exe was frozen
+# with Python 3.11; use python3.11 for the virtual environment.
+# ---------------------------------------------------------------------------
+PySide6==6.12.0          # Qt GUI (also pulls shiboken6==6.12.0)
+PyOpenGL==3.1.10         # OpenGL 3D viewport
+numpy==1.26.2
+Pillow==9.5.0
+imageio-ffmpeg==0.6.0    # bundled ffmpeg used for audio conversion
+
+# The rest of the application uses only the Python 3.11 standard library
+# (json, re, ctypes, struct, xml.etree, wave, hashlib, math, threading, ...).
