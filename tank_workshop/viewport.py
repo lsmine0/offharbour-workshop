@@ -6,6 +6,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPen, QSurfaceFormat
 from PySide6.QtWidgets import QToolButton
 from PySide6.QtOpenGLWidgets import QOpenGLWidget
+import shiboken6
 from OpenGL.GL import *
 from OpenGL.GLU import gluPerspective, gluLookAt, gluProject
 from PIL import Image
@@ -148,6 +149,8 @@ class Viewport(QOpenGLWidget):
             self.navigation_buttons[name].setGeometry(x+(index%2)*50,8+(index//2)*27,48,25)
         self.navigation_buttons['projection'].setGeometry(x+102,8,48,79)
     def resizeEvent(self,event):
+        if not shiboken6.isValid(self):
+            return
         super().resizeEvent(event);self._layout_navigation()
     def set_axis_view(self,name):
         """Y-up axis views; front is +Z, right +X, and top exactly +Y."""
@@ -160,8 +163,11 @@ class Viewport(QOpenGLWidget):
         self.yaw=(self.yaw+yaw)%360.;self.pitch=max(-90.,min(90.,self.pitch+pitch))
         self._navigation_changed()
     def _navigation_changed(self):
+        if not shiboken6.isValid(self):
+            return
         self.navigation_buttons['projection'].setText('Ortho' if self.ortho else 'Persp')
-        self.axis_navigator.update()
+        if shiboken6.isValid(getattr(self, 'axis_navigator', None)):
+            self.axis_navigator.update()
         self.update()
     def camera_basis(self):
         """Eye, forward, right, up shared by GL, projection, and picking.
@@ -479,6 +485,8 @@ class Viewport(QOpenGLWidget):
     def finish_transform(self,confirm):
         self.modal_transform=None;self.transform_finished.emit(confirm);self.update()
     def mousePressEvent(self,e):
+        if not shiboken6.isValid(self):
+            return
         self.setFocus()
         if self.modal_transform is not None:
             if e.button() in (Qt.MouseButton.LeftButton,Qt.MouseButton.RightButton):
@@ -489,6 +497,8 @@ class Viewport(QOpenGLWidget):
             self.drag_axis=None if e.modifiers() & Qt.KeyboardModifier.ShiftModifier else self.hit_gizmo(e.position().x(),e.position().y())
             if self.drag_axis:self.drag_started.emit(self.drag_axis[0])
     def mouseMoveEvent(self,e):
+        if not shiboken6.isValid(self):
+            return
         if self.modal_transform is not None:
             self.modal_transform['cursor']=np.array([e.position().x(),e.position().y()]);self.update_modal();return
         if self.last is None:return
@@ -505,6 +515,8 @@ class Viewport(QOpenGLWidget):
             else:self.orbit_camera(-d.x()*.4,d.y()*.4)
             self.update()
     def mouseReleaseEvent(self,e):
+        if not shiboken6.isValid(self):
+            return
         if getattr(self,'_modal_release',False):self._modal_release=False;return
         if self.modal_transform is not None:return
         if e.button()==Qt.MouseButton.RightButton and (e.position()-self.press).manhattanLength()<4:
@@ -557,6 +569,8 @@ class Viewport(QOpenGLWidget):
         if chosen:(self.extended_picked if extend else self.picked).emit(chosen)
         elif not extend and not self.selection_locked:self.selection_cleared.emit()
     def wheelEvent(self,e):
+        if not shiboken6.isValid(self):
+            return
         self.distance=max(.02,self.distance*math.exp(-e.angleDelta().y()/120*.12));self.update()
     def keyPressEvent(self,e):
         if self.modal_transform is not None:

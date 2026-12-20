@@ -752,7 +752,10 @@ class PartAssemblyWizard(QDialog):
 
         right = QWidget()
         right_layout = QVBoxLayout(right)
-        self.preview_viewport = Viewport()
+        # Parent it to the dialog from birth: a parentless QOpenGLWidget is in
+        # a fragile state until the layout reparents it, and a stale wrapper
+        # during the modal exec() aborts with "none_dealloc".
+        self.preview_viewport = Viewport(self)
         self.preview_viewport.setObjectName('preview_viewport')
         # Unlocks the viewport's S key; only this wizard's handler knows 'S'.
         self.preview_viewport.allow_scale = True

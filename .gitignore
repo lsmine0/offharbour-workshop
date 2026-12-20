@@ -9,3 +9,9 @@ __pycache__/
 # runtime-generated caches / outputs (recreated on demand)
 artifacts/*
 !artifacts/.gitkeep
+
+venv10/
+venv11/
+venv12/
+venv13/
+venv14/
