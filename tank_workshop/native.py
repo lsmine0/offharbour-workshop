@@ -1,11 +1,35 @@
 """Bounded WoT reader: static meshes and verified BPVT40 rest-pose previews."""
 from pathlib import Path
-import struct,io,importlib.util
+import os,struct,io,importlib.util
 import xml.etree.ElementTree as ET
 import numpy as np
 from .core import Mesh,Material,Node,uid
+from .i18n import trs
 
 _BW=None
+
+def _bw_pack5_candidates():
+    root=Path(__file__).resolve().parent.parent
+    return [root.joinpath(*relative) for relative in (
+        ('核心工具与脚本', '02_核心工具', 'bw_pack5.py'),
+        ('Core Tools & Scripts', '02_Core Tools', 'bw_pack5.py'))]
+
+
+def _find_bw_pack5():
+    """Locate the bundled bw_pack5.py reader/writer, or None.
+
+    Checks the WOT_WORKSHOP_BW_PACK5 override first, then both spellings of
+    the tools directory (the checkout ships 核心工具与脚本/02_核心工具).
+    The lookup is relative to this file, so it works from any checkout
+    location on Windows, Linux or macOS."""
+    override=os.environ.get('WOT_WORKSHOP_BW_PACK5')
+    if override and Path(override).is_file():
+        return Path(override)
+    for candidate in _bw_pack5_candidates():
+        if candidate.is_file():
+            return candidate
+    return None
+
 
 def read_xml(path):
     return parse_xml(Path(path).read_bytes())
@@ -14,8 +38,10 @@ def packed_module():
     """Load the shared bw_pack5 reader/writer; used by packed XML and visuals."""
     global _BW
     if _BW is None:
-        source=Path(__file__).resolve().parent.parent/'Core Tools & Scripts'/'02_Core Tools'/'bw_pack5.py'
-        if not source.is_file():raise ValueError('PACKED XML decoding depends on missing bw_pack5.py.')
+        source=_find_bw_pack5()
+        if source is None:
+            raise ValueError(trs('PACKED XML解码依赖bw_pack5.py缺失。')+' '
+                             +'; '.join(str(p) for p in _bw_pack5_candidates()))
         spec=importlib.util.spec_from_file_location('_workshop_bw_pack5',source);_BW=importlib.util.module_from_spec(spec);spec.loader.exec_module(_BW)
     return _BW
 
