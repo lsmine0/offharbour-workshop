@@ -1737,6 +1737,8 @@ class PartAssemblyWizard(QDialog):
 
     def _flush_candidate(self):
         """Commit the settled list selection, e.g. before leaving the step."""
+        if not shiboken6.isValid(self):
+            return
         self._candidate_timer.stop()
         part = self._pending_candidate
         self._pending_candidate = None
@@ -2173,6 +2175,8 @@ class PartAssemblyWizard(QDialog):
         self._update_mobility_hud()
 
     def _advance_mobility(self, elapsed_seconds=None):
+        if not shiboken6.isValid(self):
+            return self._mobility_speed
         now = time.perf_counter()
         previous = getattr(self, '_mobility_clock', None)
         self._mobility_clock = now
@@ -2347,6 +2351,8 @@ class PartAssemblyWizard(QDialog):
             self._chassis_motion_overrides = self._chassis_motion.advance(delta_yaw_degrees) or {}
 
     def _advance_chassis(self, elapsed_seconds=None):
+        if not shiboken6.isValid(self):
+            return self._chassis_deg
         now = time.perf_counter()
         previous = self._chassis_clock
         self._chassis_clock = now
@@ -2740,6 +2746,8 @@ class PartAssemblyWizard(QDialog):
 
     def _advance_pitch(self):
         """One sweep tick: swing between the depression and elevation limits."""
+        if not shiboken6.isValid(self):
+            return self._pitch_deg
         if not self.in_pitch_stage():
             self.pitch_timer.stop()
             return self._pitch_deg

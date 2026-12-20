@@ -1,5 +1,6 @@
 """Detached bilateral landing-gear mirror and local-axis deployment preview."""
 import math
+import shiboken6
 from PySide6.QtCore import Qt, QElapsedTimer, QTimer
 from .i18n import trs
 from PySide6.QtWidgets import (
@@ -162,6 +163,8 @@ class LandingGearTestDialog(QDialog):
         self.timer.stop()
 
     def animate(self):
+        if not shiboken6.isValid(self):
+            return
         phase = (self.phase + self.clock.elapsed()/1000./sequence_duration(self.registry)) % 2.
         fraction = phase if phase <= 1. else 2.-phase
         self.slider.setValue(round(fraction*1000))

@@ -2,6 +2,7 @@
 from copy import deepcopy
 import time
 import numpy as np
+import shiboken6
 from PySide6.QtCore import Qt, QTimer
 from .i18n import trs
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QFormLayout,
@@ -246,6 +247,8 @@ class SailPreviewDialog(QDialog):
         self.pause_button.setText('Pause (wind and retraction)' if self.playing else 'Resume (wind and retraction)')
 
     def _tick_transition(self, dt):
+        if not shiboken6.isValid(self):
+            return
         if self._transition is None:
             return
         self._transition_elapsed += dt
@@ -261,6 +264,8 @@ class SailPreviewDialog(QDialog):
         self.render_frame()
 
     def _tick(self):
+        if not shiboken6.isValid(self):
+            return
         now = time.monotonic(); dt = min(max(now - self._last_tick, 0), .1)
         self._last_tick = now
         if not self.playing: return

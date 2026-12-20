@@ -8,6 +8,7 @@ import ntpath
 import sys
 
 from PIL import ImageGrab
+import shiboken6
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QImage, QPixmap
 from .i18n import trs
@@ -198,6 +199,8 @@ class GameRenderDialog(QDialog):
             self.timer.start()
 
     def refresh(self):
+        if not shiboken6.isValid(self):
+            return
         if self.pause_box.isChecked():
             self.status_label.setText(trs('已暂停：用户暂停；显示画面为上次捕获。'))
             return

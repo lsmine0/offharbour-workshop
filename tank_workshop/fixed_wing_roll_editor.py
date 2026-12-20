@@ -2,6 +2,7 @@
 from copy import deepcopy
 import math
 import numpy as np
+import shiboken6
 from PySide6.QtCore import Qt, QElapsedTimer, QTimer
 from PySide6.QtGui import QAction, QKeySequence
 from .i18n import trs
@@ -268,6 +269,8 @@ class RollPivotDialog(QDialog):
         self.auto_button.setChecked(False); self.timer.stop()
 
     def animate(self):
+        if not shiboken6.isValid(self):
+            return
         direction = 1. if self.direction.currentIndex() == 0 else -1.
         angle = self.phase + direction * self.speed_spin.value() * self.clock.elapsed() / 1000.
         if self.animation_axis == 'roll':
@@ -304,6 +307,8 @@ class RollPivotDialog(QDialog):
         self.airbrake_button.setText('Pause speed-brake animation' if playing else 'Play speed-brake animation')
 
     def animate_airbrake(self):
+        if not shiboken6.isValid(self):
+            return
         if self.airbrake_target is not None:
             target = self.airbrake_target
             opening = target > self.airbrake_start_fraction

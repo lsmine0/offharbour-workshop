@@ -2,6 +2,7 @@
 from copy import deepcopy
 import time
 import numpy as np
+import shiboken6
 from PySide6.QtCore import Qt, QTimer
 from .i18n import trs
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
@@ -550,6 +551,8 @@ class HelicopterEditor(QDialog):
         self._refresh_preview()
 
     def _tick(self):
+        if not shiboken6.isValid(self):
+            return
         now = time.monotonic()
         self.advance_preview(min(.1, now-self._last_tick))
         self._last_tick = now

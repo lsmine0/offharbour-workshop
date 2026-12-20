@@ -156,10 +156,16 @@ class Viewport(QOpenGLWidget):
         if parent is not None and self.axis_navigator.parent() is not parent:
             self.axis_navigator.setParent(parent)
         self.axis_navigator.move(self.pos().x()+max(4,self.width()-254), self.pos().y()+6)
+        # Same for the navigation buttons: keep them as siblings, not children
+        # of the GL widget.
+        if parent is not None:
+            for button in self.navigation_buttons.values():
+                if button.parent() is not parent:
+                    button.setParent(parent)
         x=max(4,self.width()-158)
         for index,name in enumerate(('right','left','top','bottom','front','back')):
-            self.navigation_buttons[name].setGeometry(x+(index%2)*50,8+(index//2)*27,48,25)
-        self.navigation_buttons['projection'].setGeometry(x+102,8,48,79)
+            self.navigation_buttons[name].setGeometry(self.pos().x()+x+(index%2)*50,self.pos().y()+8+(index//2)*27,48,25)
+        self.navigation_buttons['projection'].setGeometry(self.pos().x()+x+102,self.pos().y()+8,48,79)
     def resizeEvent(self,event):
         if not shiboken6.isValid(self):
             return
