@@ -86,7 +86,7 @@ def verify_build(stage,scene,wheels):
     assert len(actual)==4
     assert sorted(int(w.findtext('index')) for w in actual)==[0,1,2,3]
     assert {w.findtext('name') for w in actual}=={w[0] for w in wheels}
-    assert len({tuple(np.fromstring(w.findtext('wheelPos'),sep=' ')) for w in actual})==4
+    assert len({tuple(np.array(w.findtext('wheelPos').split(), dtype=float)) for w in actual})==4
     assert len(chassis.findall('groundNodes/node'))==4
     assert absolute_pitch_limits(gun)['min_pitch']==absolute_pitch_limits(gun)['max_pitch']==0.
     assert [float(v) for v in gun.findtext('turretYawLimits').split()]==[0.,0.]
@@ -97,7 +97,7 @@ def verify_build(stage,scene,wheels):
     gunmodel=stage/gun.findtext('models/undamaged')
     visual=ET.parse(gunmodel.with_suffix('.visual_processed')).getroot()
     muzzle=next(n for n in visual.iter('node') if n.findtext('identifier')=='HP_gunFire')
-    fire=np.fromstring(muzzle.findtext('transform/row3'),sep=' ')
+    fire=np.array(muzzle.findtext('transform/row3').split(), dtype=float)
     gunpos=scene.world_matrix(scene.settings['j5_ground']['gun_node'])[:3,3]
     marker=scene.world_matrix(scene.settings['j5_ground']['muzzle_node'])[:3,3]
     np.testing.assert_allclose(fire+gunpos,marker,atol=1e-7)

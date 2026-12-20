@@ -3,7 +3,21 @@ from pathlib import Path
 import ast
 import hashlib
 import json
+import os
 import subprocess
+
+
+def _py27(root):
+    """Locate the bundled Python 2.7 embeddable interpreter under *root*."""
+    override = os.environ.get('WOT_WORKSHOP_PY27')
+    if override and Path(override).is_file():
+        return Path(override)
+    for relative in (('核心工具与脚本', '02_核心工具', 'python27_embed', 'python.exe'),
+                    ('Core Tools & Scripts', '02_Core Tools', 'python27_embed', 'python.exe')):
+        candidate = Path(root).joinpath(*relative)
+        if candidate.is_file():
+            return candidate
+    raise ValueError('Missing embedded Python 2.7 (set WOT_WORKSHOP_PY27 to override)')
 
 PROFILE = dict(RAW_TYPES=('uk:HMS_Victory',), RAW_DRAFT=0.,
     RAW_ENTER_DEPTH=7.25, RAW_PROBE_FRONT=27., RAW_PROBE_REAR=25.5,
@@ -110,7 +124,7 @@ def build(root=None, output=None):
     generated = render(source)
     (destination/'victorywaterdrive.py').write_text(generated, encoding='utf-8')
     (destination/'victorywaterbridge.py').write_text(BRIDGE, encoding='utf-8')
-    py27 = root/'核心工具与脚本/02_核心工具/python27_embed/python.exe'
+    py27 = _py27(root)
     for name in ('victorywaterdrive', 'victorywaterbridge'):
         path = destination/(name+'.py')
         subprocess.run([str(py27), '-B', '-c', 'import py_compile,sys;py_compile.compile(sys.argv[1],sys.argv[2],doraise=True)', str(path), str(path.with_suffix('.pyc'))], check=True)

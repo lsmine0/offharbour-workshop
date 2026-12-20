@@ -5,7 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from .exporter import pack_wotmod
-from .tap import PY27
+from .tap import find_py27
 
 
 MOD_PATH = Path('scripts/client/gui/mods')
@@ -14,7 +14,11 @@ ENTRY = 'mod_zzzzzzzzzzzz_tw_multibarrel'
 MODULES = ('barrel_runtime', 'offhangar_salvo', 'offhangar_multibarrel')
 
 
-def build(output, python27=PY27):
+def build(output, python27=None):
+    if python27 is None:
+        python27 = find_py27()
+    if python27 is None:
+        raise ValueError('Missing embedded Python 2.7 (set WOT_WORKSHOP_PY27 to override)')
     source = Path(__file__).parent
     with TemporaryDirectory(prefix='tw_multibarrel_') as folder:
         root = Path(folder)

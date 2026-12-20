@@ -78,6 +78,18 @@ def _media_from_pck(data,directory):
         (directory/(str(ident)+'.wem')).write_bytes(raw)
 
 
+def _vgmstream_cli():
+    """Locate vgmstream-cli: bundled .exe on Windows, bundled extensionless
+    binary on Linux/macOS, or a vgmstream-cli on PATH. None if unavailable
+    (the .exe is never returned off Windows, where it cannot execute)."""
+    bundled = ('vgmstream-cli.exe' if sys.platform == 'win32' else 'vgmstream-cli')
+    candidate = TOOLS / 'vgmstream' / bundled
+    if candidate.is_file():
+        return candidate
+    found = shutil.which('vgmstream-cli')
+    return Path(found) if found else None
+
+
 def _prepare(sources,rows):
     archives=[]
     names={'Init.bnk','wpn.bnk','wpn.pck','fast_guns.bnk','fast_guns.pck'}
@@ -90,8 +102,8 @@ def _prepare(sources,rows):
     folder=CACHE/hashlib.sha256(signature.encode()).hexdigest()[:20]
     ready=folder/'ready.json'
     if ready.is_file():return folder
-    wwiser=TOOLS/'wwiser.pyz';vgm=TOOLS/'vgmstream'/'vgmstream-cli.exe'
-    if not wwiser.is_file() or not vgm.is_file():raise ValueError('Missing audio tool: tools/audio/wwiser.pyz or vgmstream/vgmstream-cli.exe')
+    wwiser=TOOLS/'wwiser.pyz';vgm=_vgmstream_cli()
+    if not wwiser.is_file() or vgm is None:raise ValueError('Missing audio tool: tools/audio/wwiser.pyz or a vgmstream-cli binary (bundled or on PATH)')
     banks=folder/'banks';wem=folder/'wem';txtp=folder/'txtp'
     for path in (banks,wem,txtp):path.mkdir(parents=True,exist_ok=True)
     names={'Init.bnk','wpn.bnk','wpn.pck','fast_guns.bnk','fast_guns.pck'}
@@ -132,7 +144,9 @@ def _convert(folder,event,graph,index=0):
     if target.is_file() and target.stat().st_size>512:return target
     wav=output/(stem+'.wav');temporary=output/(stem+'.tmp.mp3');log=folder/'conversion.log'
     try:
-        _run([TOOLS/'vgmstream'/'vgmstream-cli.exe','-i','-l','1','-f','0','-o',wav,graph],log)
+        vgm=_vgmstream_cli()
+        if vgm is None:raise ValueError('Missing audio tool: vgmstream-cli binary (bundled or on PATH)')
+        _run([vgm,'-i','-l','1','-f','0','-o',wav,graph],log)
         _run([imageio_ffmpeg.get_ffmpeg_exe(),'-y','-i',wav,'-t','12','-ac','2','-codec:a','libmp3lame','-q:a','2',temporary],log)
         if temporary.stat().st_size<512:raise ValueError('Preview audio is empty.')
         temporary.replace(target)

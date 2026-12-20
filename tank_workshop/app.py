@@ -1,5 +1,5 @@
 """Desktop scene editor for WoT assembly projects."""
-import copy,json,re,sys,traceback
+import copy,json,os,re,sys,traceback
 from pathlib import Path
 import numpy as np
 from PySide6.QtCore import Qt,QTimer
@@ -13,7 +13,25 @@ from .app_settings import detect_client_version, load_client_settings, save_clie
 
 ROOT=(Path(sys.executable).resolve().parent if getattr(sys,'frozen',False)
       else Path(__file__).resolve().parent.parent)
-SAMPLE=Path('G:\\Builders Workshop\\Blender Source File\\02_通用三维文件\\Tanks\\Mark_V.zip')
+def _find_sample():
+    """Locate the bundled Mark_V sample ZIP from any checkout location.
+
+    Checks WOT_WORKSHOP_SAMPLE first, then package-relative locations, and
+    only falls back to the legacy absolute Windows path (which is useless
+    on Linux/macOS) when nothing else exists."""
+    candidates = []
+    if os.environ.get('WOT_WORKSHOP_SAMPLE'):
+        candidates.append(Path(os.environ['WOT_WORKSHOP_SAMPLE']))
+    candidates.extend((ROOT / 'samples' / 'Mark_V.zip', ROOT / 'Mark_V.zip',
+                       ROOT / 'artifacts' / 'Mark_V.zip'))
+    candidates.append(Path(r'G:\Builders Workshop\Blender Source File\02_通用三维文件\Tanks\Mark_V.zip'))
+    for candidate in candidates:
+        if candidate.is_file():
+            return candidate
+    return candidates[-1]
+
+
+SAMPLE = _find_sample()
 ROLES=['mesh','hull','chassis','turret','gun','muzzle','attachment','track_left','track_right','wheel','collision','physics','trigger','empty']
 
 

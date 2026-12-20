@@ -25,7 +25,7 @@ project with a proper virtual environment, pinned requirements and launchers.
   Python-2.7 game-script packaging)
 * `artifacts/` — runtime-generated caches / outputs (regenerated on demand)
 
-Every recovered `.py` compiles under Python 3.11 (`py_compile` on all 179
+Every recovered `.py` compiles under Python 3.10–3.14 (`py_compile` on all
 modules → exit 0), so the source is complete and used verbatim.
 
 ---
@@ -58,7 +58,7 @@ and `核心工具与脚本/` relative to it — exactly the layout above.
 
 ### Linux
 ```bash
-./setup.sh        # creates .venv with python3.11 and installs requirements
+./setup.sh        # creates .venv with the newest Python 3.10–3.14 found and installs requirements
 ./run.sh          # launches the desktop window
 # or: python -m tank_workshop --help
 ```
@@ -91,9 +91,14 @@ On Linux the Qt/GL system libraries (mesa, libxcb, libEGL) must be installed.
 | Pillow          | 9.5.0   | image processing                 |
 | imageio-ffmpeg  | 0.6.0   | bundled ffmpeg (audio conversion)|
 
-All other imports are Python 3.11 standard-library modules. Versions verified
-against `_internal/*.dist-info` METADATA. Use **Python 3.11** — numpy 1.26,
-Pillow 9.5 and PySide6 6.12 do not support 3.12+.
+All other imports are Python 3.10+ standard-library modules. Versions
+verified against `_internal/*.dist-info` METADATA. **Python 3.10, 3.11, 3.12,
+3.13 and 3.14 are all supported** (Windows, Linux and macOS): PySide6 6.12
+supports `>=3.10,<3.16`; numpy/Pillow are installed as ranges so pip picks
+the newest compatible release per interpreter. The bundled Python-2.7
+embeddable used for game-script packaging is located relative to the
+checkout (override with `WOT_WORKSHOP_PY27`), and the WoT client root is
+taken from `--client` / `WOT_CLIENT_ROOT`.
 
 ---
 

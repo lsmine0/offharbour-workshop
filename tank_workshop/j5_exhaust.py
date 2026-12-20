@@ -19,8 +19,8 @@ NODE = 'HP_j5_tail_exhaust'
 
 def matrix(node):
     transform = node.find('transform')
-    rows = ([np.fromstring(transform.findtext('row%d' % i), sep=' ') for i in range(4)]
-            if transform.find('row0') is not None else np.fromstring(transform.text, sep=' ').reshape(4, 3))
+    rows = ([np.array(transform.findtext('row%d' % i).split(), dtype=float) for i in range(4)]
+            if transform.find('row0') is not None else np.array(transform.text.split(), dtype=float).reshape(4, 3))
     result = np.eye(4)
     result[:3, :3] = np.asarray(rows[:3]).T
     result[:3, 3] = rows[3]
@@ -101,7 +101,7 @@ def build_overlay(project, package, output):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(serialize_xml(tree))
         parse_xml(target.read_bytes())
-    hull_position = np.fromstring(vehicle.findtext('chassis/*/hullPosition'), sep=' ')
+    hull_position = np.array(vehicle.findtext('chassis/*/hullPosition').split(), dtype=float)
     report = {'source_project': str(project), 'source_package': str(package),
               'overlay_root': str((output/'res').resolve()), 'resources': [VISUAL, VEHICLE],
               'node': NODE, 'source_mesh': node.name, 'source_mesh_uid': uid,

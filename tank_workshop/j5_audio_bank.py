@@ -4,6 +4,7 @@ No installed files are changed. build(package, audio_root, output) returns artif
 import hashlib
 import json
 import math
+import os
 import struct
 import wave
 import zipfile
@@ -206,7 +207,7 @@ def build(package=None, audio_root=None, output=None, bass=False):
     plain = bank[:8] + struct.pack('<IIII', 150, bank_id, 0, 16) + bank[24:]
     (output / 'j5_jet_plain.bnk').write_bytes(plain)
     shared = None
-    active_xml = Path('H:/WOT_DEV/res_mods/2.3.1.2/audioww/audio_mods.xml')
+    active_xml = Path(os.environ.get('WOT_CLIENT_ROOT', 'H:/WOT_DEV')) / 'res_mods' / '2.3.1.2' / 'audioww' / 'audio_mods.xml'
     if active_xml.is_file():
         shared = active_xml.read_bytes()
     if package and shared is None:

@@ -2,6 +2,7 @@
 import argparse
 import copy
 import json
+import os
 import subprocess
 from pathlib import Path
 from unittest.mock import patch
@@ -211,9 +212,11 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument('project',type=Path)
     p.add_argument('output',type=Path)
-    p.add_argument('--client',default='H:/WOT_DEV')
+    p.add_argument('--client',default=None,help='WoT client root (or set WOT_CLIENT_ROOT)')
     args=p.parse_args()
-    print(build(args.project,args.output,args.client))
+    client=args.client or os.environ.get('WOT_CLIENT_ROOT')
+    if not client:p.error('--client is required (or set WOT_CLIENT_ROOT)')
+    print(build(args.project,args.output,client))
 
 
 if __name__ == '__main__':

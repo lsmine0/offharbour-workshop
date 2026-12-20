@@ -2,6 +2,7 @@
 import argparse
 import copy
 import json
+import os
 import shutil
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -134,5 +135,8 @@ def revise(project, baseline, out, client):
 if __name__ == '__main__':
     p=argparse.ArgumentParser()
     for key in ('project','baseline','out'): p.add_argument(key,type=Path)
-    p.add_argument('--client',default='H:/WOT_DEV')
-    a=p.parse_args(); revise(a.project,a.baseline,a.out,a.client)
+    p.add_argument('--client',default=None,help='WoT client root (or set WOT_CLIENT_ROOT)')
+    a=p.parse_args()
+    client=a.client or os.environ.get('WOT_CLIENT_ROOT')
+    if not client:p.error('--client is required (or set WOT_CLIENT_ROOT)')
+    revise(a.project,a.baseline,a.out,client)

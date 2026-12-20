@@ -14,6 +14,7 @@ from collections import Counter, defaultdict
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import re
 import struct
@@ -229,7 +230,8 @@ def contact_sheet(rows, stage, overlay, archive, out, kd_space):
     image.save(out / 'evidence/AM_before_expected_after.png')
 
 
-def run(project=PROJECT, stage=STAGE, output=OUTPUT, client_root=Path('H:/WOT_DEV'), kd_space='source-rgb'):
+def run(project=PROJECT, stage=STAGE, output=OUTPUT, client_root=None, kd_space='source-rgb'):
+    client_root = Path(client_root or os.environ.get('WOT_CLIENT_ROOT', 'H:/WOT_DEV'))
     project, stage, output = Path(project).resolve(), Path(stage).resolve(), Path(output).resolve()
     owned_root = OUTPUT.resolve()
     if output != owned_root or not output.is_relative_to((WORKSPACE / 'artifacts').resolve()):

@@ -1,19 +1,29 @@
 """Windows PCM output for the local Hunter audition (Python 2.7 compatible)."""
+import sys
+
 
 def _make_audio_factory(pcm):
+    if sys.platform != 'win32':
+        raise RuntimeError('z10me_hunter_audio is Windows-only (winmm playback).')
     try:
         import ctypes as c
     except ImportError as error:
         if '_ctypes' not in str(error):
             raise
-        import imp
+        # The `imp` module was removed in Python 3.12; load the bundled
+        # _ctypes extension with importlib instead.
+        import importlib.machinery
+        import importlib.util
         import os
-        import sys
         exe = os.path.dirname(os.path.abspath(sys.executable))
         tail = ('res_mods', '2.3.1.2', 'z10me_hunter', '_ctypes.pyd')
         path = next(p for p in (os.path.join(exe, *tail),
                                os.path.join(os.path.dirname(exe), *tail)) if os.path.isfile(p))
-        imp.load_dynamic('_ctypes', path)
+        loader = importlib.machinery.ExtensionFileLoader('_ctypes', path)
+        module = importlib.util.module_from_spec(
+            importlib.util.spec_from_loader('_ctypes', loader))
+        sys.modules['_ctypes'] = module
+        loader.exec_module(module)
         import ctypes as c
     import math
     from array import array
@@ -23,7 +33,7 @@ def _make_audio_factory(pcm):
     layers = []
     for raw, gain in zip(pcm, (.43, .38, .11)):
         data = array('h')
-        data.fromstring(raw)
+        data.frombytes(raw)
         layers.append((data, gain))
     win = c.WinDLL('winmm')
     u32, ptr = c.c_uint32, c.c_void_p
@@ -65,7 +75,7 @@ def _make_audio_factory(pcm):
             out.append(int(max(-32768., min(32767., sample * gain))))
             main += pitch * ratio
             near += 1.
-        return out.tostring(), main, near, pitch
+        return out.tobytes(), main, near, pitch
 
     class Voice(object):
         def __init__(self):

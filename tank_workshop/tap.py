@@ -19,8 +19,34 @@ def prerequisite_status(sources):
     return result
 from .weapons import inspect_rig
 
-PY27=Path(__file__).resolve().parent.parent/'Core Tools & Scripts'/'02_Core Tools'/'python27_embed'/'python.exe'
-PY2_MAGIC=b'\x03\xf3\x0d\x0a'
+
+def find_py27(base=None):
+    """Locate the bundled Python 2.7 embeddable interpreter, or None.
+
+    Checks the WOT_WORKSHOP_PY27 override first, then both spellings of the
+    tools directory (the checkout ships it as 核心工具与脚本/02_核心工具,
+    while some builds use the English 'Core Tools & Scripts' / '02_Core Tools').
+    The lookup is relative to this file, so it works from any checkout
+    location on Windows, Linux or macOS.
+    """
+    import os
+    override = os.environ.get('WOT_WORKSHOP_PY27')
+    if override:
+        candidate = Path(override)
+        if candidate.is_file():
+            return candidate
+    root = Path(base).resolve() if base else Path(__file__).resolve().parent.parent
+    for relative in (('核心工具与脚本', '02_核心工具', 'python27_embed', 'python.exe'),
+                    ('Core Tools & Scripts', '02_Core Tools', 'python27_embed', 'python.exe')):
+        candidate = root.joinpath(*relative)
+        if candidate.is_file():
+            return candidate
+    return None
+
+
+# Backwards-compatible module constant; prefer find_py27() at call sites.
+PY27 = find_py27()
+PY2_MAGIC = b'\x03\xf3\x0d\x0a'
 
 def needs_mechanisms(scene,report=None):
     report=report or inspect_rig(scene)
@@ -60,10 +86,11 @@ def fini():
 
 def compile_py2(source_path,output_path):
     source_path=Path(source_path).resolve();output_path=Path(output_path).resolve()
-    if not PY27.is_file():raise ValueError('Missing embedded Python 2.7: '+str(PY27))
+    py27=find_py27()
+    if py27 is None:raise ValueError('Missing embedded Python 2.7 (set WOT_WORKSHOP_PY27 to override)')
     output_path.parent.mkdir(parents=True,exist_ok=True)
     code='import py_compile,sys;py_compile.compile(sys.argv[1],cfile=sys.argv[2],doraise=True)'
-    proc=subprocess.run([str(PY27),'-c',code,str(source_path),str(output_path)],capture_output=True,text=True,timeout=120)
+    proc=subprocess.run([str(py27),'-c',code,str(source_path),str(output_path)],capture_output=True,text=True,encoding='utf-8',errors='replace',timeout=120)
     if proc.returncode:
         raise ValueError('Python 2.7 compilation failed: '+(proc.stderr or proc.stdout).strip())
     raw=output_path.read_bytes()
