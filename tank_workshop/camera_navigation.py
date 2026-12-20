@@ -3,6 +3,7 @@ import numpy as np
 from PySide6.QtCore import Qt, QPointF
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
+import shiboken6
 from .i18n import trs
 
 
@@ -11,6 +12,12 @@ class AxisNavigator(QWidget):
         super().__init__(viewport)
         self.viewport = viewport
         self.setObjectName('viewport_axis_navigator')
+        # A plain QWidget child of a QOpenGLWidget is composited inside the GL
+        # surface; repainting it while the parent context is being torn down
+        # (e.g. during a modal dialog's event loop) corrupts the refcount
+        # ("none_dealloc").  Make the gizmo a native window instead so it is
+        # composited independently of the GL widget.
+        self.setAttribute(Qt.WidgetAttribute.WA_NativeWindow, True)
         self.setFixedSize(88, 88)
         self.setToolTip(trs('拖动环绕视图；点击 X / Y / Z 端点切换为精确正交视图'))
         self.setCursor(Qt.CursorShape.OpenHandCursor)
@@ -18,6 +25,12 @@ class AxisNavigator(QWidget):
         self._dragged = False
 
     def handles(self):
+        # A queued paint/mouse event can arrive after Qt deleted this widget
+        # or its viewport (e.g. the modal part wizard creates a second
+        # Viewport).  Calling a method on a dead shiboken wrapper corrupts
+        # the refcount and aborts with "none_dealloc"; bail out instead.
+        if not shiboken6.isValid(self) or not shiboken6.isValid(getattr(self, 'viewport', None)):
+            return []
         _, forward, right, up = self.viewport.camera_basis()
         result = []
         for axis, name, opposite, color in [('X', 'right', 'left', '#e96b72'),
@@ -31,20 +44,27 @@ class AxisNavigator(QWidget):
         return sorted(result, key=lambda item: item[0])
 
     def paintEvent(self, event):
+        if not shiboken6.isValid(self):
+            return
         painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(30, 36, 45, 175)); painter.drawEllipse(QPointF(44,44), 42,42)
-        for depth, point, text, view, color in self.handles():
-            shade = QColor(color)
-            if depth < 0:
-                shade = shade.darker(150)
-            painter.setPen(QPen(shade, 2)); painter.drawLine(QPointF(44,44), point)
-            painter.setBrush(shade); painter.drawEllipse(point, 9,9)
-            painter.setPen(QColor('#151b22'))
-            painter.drawText(int(point.x()-10), int(point.y()-10), 20,20, Qt.AlignmentFlag.AlignCenter, text)
+        try:
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.setPen(Qt.PenStyle.NoPen)
+            painter.setBrush(QColor(30, 36, 45, 175)); painter.drawEllipse(QPointF(44,44), 42,42)
+            for depth, point, text, view, color in self.handles():
+                shade = QColor(color)
+                if depth < 0:
+                    shade = shade.darker(150)
+                painter.setPen(QPen(shade, 2)); painter.drawLine(QPointF(44,44), point)
+                painter.setBrush(shade); painter.drawEllipse(point, 9,9)
+                painter.setPen(QColor('#151b22'))
+                painter.drawText(int(point.x()-10), int(point.y()-10), 20,20, Qt.AlignmentFlag.AlignCenter, text)
+        finally:
+            painter.end()
 
     def mousePressEvent(self, event):
+        if not shiboken6.isValid(self):
+            return
         if event.button() == Qt.MouseButton.LeftButton:
             self._press = self._last = event.position()
             self._dragged = False
@@ -52,7 +72,11 @@ class AxisNavigator(QWidget):
             event.accept()
 
     def mouseMoveEvent(self, event):
+        if not shiboken6.isValid(self):
+            return
         if self._last is None:
+            return
+        if not shiboken6.isValid(getattr(self, 'viewport', None)):
             return
         if (event.position()-self._press).manhattanLength() > 3:
             self._dragged = True
@@ -64,7 +88,12 @@ class AxisNavigator(QWidget):
         event.accept()
 
     def mouseReleaseEvent(self, event):
+        if not shiboken6.isValid(self):
+            return
         if event.button() != Qt.MouseButton.LeftButton or self._last is None:
+            return
+        if not shiboken6.isValid(getattr(self, 'viewport', None)):
+            self._press = self._last = None
             return
         if not self._dragged:
             hits = [item for item in self.handles() if (item[1]-event.position()).manhattanLength() <= 16]
