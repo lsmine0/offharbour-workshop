@@ -19,6 +19,7 @@ import time
 import posixpath
 
 import numpy as np
+import shiboken6
 from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut, QPainter, QPen, QBrush, QColor, QPolygonF
 from PySide6.QtCore import QPointF
@@ -1595,6 +1596,12 @@ class PartAssemblyWizard(QDialog):
         visible = 0
         for index in range(self.candidate_list.count()):
             item = self.candidate_list.item(index)
+            # QListWidgetItem is owned by the list, not by us: a re-entrant
+            # refresh (search_box.clear() fires textChanged -> this method)
+            # can leave a fetched item deleted by the time we touch it.
+            # Calling a method on a dead item aborts with "none_dealloc".
+            if not shiboken6.isValid(item):
+                continue
             part = item.data(Qt.ItemDataRole.UserRole) or {}
             haystack = ('%s %s' % (part.get('vehicle', ''), part.get('label', ''))).casefold()
             matches = not needle or needle in haystack
@@ -1609,15 +1616,20 @@ class PartAssemblyWizard(QDialog):
         """Enter in the search box picks the first row still visible."""
         for index in range(self.candidate_list.count()):
             item = self.candidate_list.item(index)
-            if not item.isHidden():
-                self.candidate_list.setCurrentItem(item)
-                self.choose(item.data(Qt.ItemDataRole.UserRole))
-                return item.data(Qt.ItemDataRole.UserRole)
+            if not shiboken6.isValid(item) or item.isHidden():
+                continue
+            self.candidate_list.setCurrentItem(item)
+            self.choose(item.data(Qt.ItemDataRole.UserRole))
+            return item.data(Qt.ItemDataRole.UserRole)
         return None
 
     def visible_candidates(self):
-        return [self.candidate_list.item(i) for i in range(self.candidate_list.count())
-                if not self.candidate_list.item(i).isHidden()]
+        result = []
+        for i in range(self.candidate_list.count()):
+            item = self.candidate_list.item(i)
+            if shiboken6.isValid(item) and not item.isHidden():
+                result.append(item)
+        return result
 
     def _update_status(self):
         role = self._role()
