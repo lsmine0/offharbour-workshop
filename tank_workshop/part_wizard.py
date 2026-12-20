@@ -1128,6 +1128,8 @@ class PartAssemblyWizard(QDialog):
             else:
                 for row in range(self.candidate_list.count()):
                     item = self.candidate_list.item(row)
+                    if item is None or not shiboken6.isValid(item):
+                        continue
                     if item.data(Qt.ItemDataRole.UserRole) == current:
                         self.candidate_list.setCurrentItem(item)
                         break
@@ -1299,8 +1301,14 @@ class PartAssemblyWizard(QDialog):
         else:
             axis = payload.get('axis')
             if axis is None:
-                vector = np.asarray(payload.get('vector') or (0.0, 0.0, 1.0), dtype=float)
-                axis = int(np.argmax(np.abs(vector))) if vector.size == 3 and np.any(vector) else 1
+                # 'vector' is always an ndarray from the viewport (view
+                # direction or a local/world axis row); a truthiness test
+                # on it raises "truth value of an array is ambiguous".
+                raw_vector = payload.get('vector')
+                vector = np.asarray(
+                    raw_vector if raw_vector is not None else (0.0, 0.0, 1.0), dtype=float)
+                axis = int(np.argmax(np.abs(vector))) \
+                    if vector.size == 3 and np.isfinite(vector).all() and np.any(vector) else 1
             axis = int(axis)
             typed = self._typed_number(payload)
             degrees = float(payload.get('degrees') or 0.0)
@@ -1590,44 +1598,58 @@ class PartAssemblyWizard(QDialog):
 
     def _filter_candidates(self, _text=None):
         """Hide rows that do not match the search text; returns how many remain."""
-        if not hasattr(self, 'search_box'):
+        if not shiboken6.isValid(self) or not hasattr(self, 'search_box'):
+            return 0
+        if not shiboken6.isValid(getattr(self, 'candidate_list', None)):
             return 0
         needle = self.search_box.text().strip().casefold()
-        visible = 0
+        # QListWidgetItem is owned by the list, not by us, and
+        # shiboken6.isValid(None) is True, so a bare validity check cannot
+        # be trusted here.  Snapshot (item, part) pairs first, then mutate:
+        # a re-entrant refresh (search_box.clear() fires textChanged ->
+        # this method) may have deleted a fetched item, and calling a
+        # method on one aborts with "none_dealloc".
+        rows = []
         for index in range(self.candidate_list.count()):
             item = self.candidate_list.item(index)
-            # QListWidgetItem is owned by the list, not by us: a re-entrant
-            # refresh (search_box.clear() fires textChanged -> this method)
-            # can leave a fetched item deleted by the time we touch it.
-            # Calling a method on a dead item aborts with "none_dealloc".
-            if not shiboken6.isValid(item):
+            if item is None or not shiboken6.isValid(item):
                 continue
-            part = item.data(Qt.ItemDataRole.UserRole) or {}
+            part = item.data(Qt.ItemDataRole.UserRole)
+            rows.append((item, part if isinstance(part, dict) else {}))
+        visible = 0
+        for item, part in rows:
+            if item is None or not shiboken6.isValid(item):
+                continue
             haystack = ('%s %s' % (part.get('vehicle', ''), part.get('label', ''))).casefold()
             matches = not needle or needle in haystack
             item.setHidden(not matches)
             if matches:
                 visible += 1
         total = self.candidate_list.count()
-        self.search_status.setText('%d / %d' % (visible, total) if total else '')
+        if shiboken6.isValid(getattr(self, 'search_status', None)):
+            self.search_status.setText('%d / %d' % (visible, total) if total else '')
         return visible
 
     def select_first_match(self):
         """Enter in the search box picks the first row still visible."""
         for index in range(self.candidate_list.count()):
             item = self.candidate_list.item(index)
-            if not shiboken6.isValid(item) or item.isHidden():
+            if item is None or not shiboken6.isValid(item) or item.isHidden():
                 continue
+            # Capture the payload before choose(): choosing can rebuild the
+            # list (clear() deletes every item), so touching `item` after
+            # that would hit a dead wrapper and abort.
+            payload = item.data(Qt.ItemDataRole.UserRole)
             self.candidate_list.setCurrentItem(item)
-            self.choose(item.data(Qt.ItemDataRole.UserRole))
-            return item.data(Qt.ItemDataRole.UserRole)
+            self.choose(payload)
+            return payload
         return None
 
     def visible_candidates(self):
         result = []
         for i in range(self.candidate_list.count()):
             item = self.candidate_list.item(i)
-            if shiboken6.isValid(item) and not item.isHidden():
+            if item is not None and shiboken6.isValid(item) and not item.isHidden():
                 result.append(item)
         return result
 
