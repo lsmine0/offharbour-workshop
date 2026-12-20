@@ -2561,6 +2561,10 @@ class PartAssemblyWizard(QDialog):
 
     def _advance_turret(self, elapsed_seconds=None):
         """Integrate real seconds at °/s; reflect a limited sweep at constant speed."""
+        # The yaw timer can fire while the dialog is being torn down; touching
+        # a deleted preview viewport aborts with "none_dealloc".
+        if not shiboken6.isValid(self) or not shiboken6.isValid(getattr(self, 'preview_viewport', None)):
+            return self._yaw_deg
         now = time.perf_counter()
         previous = self._yaw_clock
         self._yaw_clock = now

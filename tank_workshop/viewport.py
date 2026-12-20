@@ -103,6 +103,8 @@ class Viewport(QOpenGLWidget):
     def set_items(self,items):
         # item: id, positions Nx3, normals Nx3, uvs Nx2, indices Mx3,
         # matrix 4x4, color RGB, texture optional path, visible, empty
+        if not shiboken6.isValid(self):
+            return
         self._source_items=list(items)
         self.items=[dict(item,matrix=np.asarray(self.preview_transforms[item['id']])@item['matrix'])
                     if item['id'] in self.preview_transforms else item for item in self._source_items]
@@ -112,6 +114,8 @@ class Viewport(QOpenGLWidget):
         self.preview_transforms={uid:np.array(matrix,dtype=float,copy=True) for uid,matrix in mapping.items()}
         self.set_items(self._source_items)
     def frame_all(self, items=None):
+        if not shiboken6.isValid(self):
+            return
         bounds=[]
         for it in self.items if items is None else items:
             if not it.get('visible',True) or it.get('empty'): continue
