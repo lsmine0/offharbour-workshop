@@ -12,12 +12,12 @@ class AxisNavigator(QWidget):
         super().__init__(viewport)
         self.viewport = viewport
         self.setObjectName('viewport_axis_navigator')
-        # A plain QWidget child of a QOpenGLWidget is composited inside the GL
-        # surface; repainting it while the parent context is being torn down
-        # (e.g. during a modal dialog's event loop) corrupts the refcount
-        # ("none_dealloc").  Make the gizmo a native window instead so it is
-        # composited independently of the GL widget.
-        self.setAttribute(Qt.WidgetAttribute.WA_NativeWindow, True)
+        # NOTE: this widget is reparented to the Viewport's *parent* (see
+        # Viewport._layout_navigation), never left as a child of the
+        # QOpenGLWidget.  A QWidget parented to a QOpenGLWidget is composited
+        # inside the GL surface, and repainting it while another GL widget's
+        # context is current (e.g. during a modal dialog's event loop)
+        # corrupts the refcount and aborts with "none_dealloc".
         self.setFixedSize(88, 88)
         self.setToolTip(trs('拖动环绕视图；点击 X / Y / Z 端点切换为精确正交视图'))
         self.setCursor(Qt.CursorShape.OpenHandCursor)

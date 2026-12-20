@@ -143,7 +143,15 @@ class Viewport(QOpenGLWidget):
             self.errors.append(f'{path}: {e}'); self.textures[key]=0; return 0
     def _layout_navigation(self):
         if not hasattr(self,'navigation_buttons'):return
-        self.axis_navigator.move(max(4,self.width()-254), 6)
+        # Keep the gizmo as a sibling of the GL widget, never a child of it:
+        # a QWidget parented to a QOpenGLWidget is composited inside the GL
+        # surface and its QPainter calls abort with "none_dealloc" when the
+        # modal wizard's second GL context is current.  Reparent (once the
+        # Viewport has a real parent) and position relative to that parent.
+        parent=self.parent()
+        if parent is not None and self.axis_navigator.parent() is not parent:
+            self.axis_navigator.setParent(parent)
+        self.axis_navigator.move(self.pos().x()+max(4,self.width()-254), self.pos().y()+6)
         x=max(4,self.width()-158)
         for index,name in enumerate(('right','left','top','bottom','front','back')):
             self.navigation_buttons[name].setGeometry(x+(index%2)*50,8+(index//2)*27,48,25)
