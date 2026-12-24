@@ -1,0 +1,20 @@
+# virtual environment
+.venv/
+venv/
+
+# python bytecode
+__pycache__/
+*.py[cod]
+
+# runtime-generated caches / outputs (recreated on demand)
+artifacts/*
+!artifacts/.gitkeep
+
+venv10/
+venv11/
+venv12/
+venv13/
+venv14/
+
+# WoT project files (large binary)
+*.wotproj
