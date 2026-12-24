@@ -11,7 +11,7 @@ from PIL import ImageGrab
 import shiboken6
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QImage, QPixmap
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (QCheckBox, QComboBox, QDialog, QFileDialog,
                                QHBoxLayout, QLabel, QPushButton, QVBoxLayout)
 
@@ -146,42 +146,42 @@ class WindowsClientCapture:
 class GameRenderDialog(QDialog):
     def __init__(self, parent=None, client_root='', mode='hangar'):
         super().__init__(parent)
-        self.setWindowTitle(trs('游戏原生画面对照（实时窗口捕获）'))
+        self.setWindowTitle(tr('GAME_NATIVE_VIEW_COMPARISON_LIVE_WINDOW_CAPTURE'))
         self.resize(980, 700)
         self.backend = WindowsClientCapture(client_root)
         self.last_frame = None
         self.descriptor = CaptureDescriptor()
         layout = QVBoxLayout(self)
-        note = QLabel(trs('游戏原生画面对照（实时窗口捕获）\n必须先在游戏内导出、安装并选择测试车辆。本地预览与游戏画面是不同路径；本地场景修改不会直接改变游戏。\n这仅捕获实际 WoT HWND 客户区在桌面可见的像素；不是 GPU 共享，也不是进程内渲染器。\n遮挡警告：本对话框也会遮挡游戏并进入截图；请移到另一个显示器或移开。它不会自动启动游戏、切换账号或切换场景。'))
+        note = QLabel(tr('GAME_NATIVE_VIEW_COMPARISON_LIVE_WINDOW_CAPTURE_YOU_MUST_EXP'))
         note.setWordWrap(True)
         layout.addWidget(note)
         row = QHBoxLayout()
         self.mode_combo = QComboBox()
-        self.mode_combo.addItem(trs('期望场景：车库 (hangar)'), trs('车库'))
-        self.mode_combo.addItem(trs('期望场景：战斗 (battle)'), trs('战斗'))
+        self.mode_combo.addItem(tr('EXPECTED_SCENE_HANGAR_HANGAR_2'), tr('HANGAR'))
+        self.mode_combo.addItem(tr('EXPECTED_SCENE_BATTLE_BATTLE_2'), tr('BATTLE'))
         self.mode_combo.setCurrentIndex(1 if mode == 'battle' else 0)
         row.addWidget(self.mode_combo)
-        self.scene_label = QLabel(trs('真实场景：未知（未读取到可靠的新场景日志）'))
+        self.scene_label = QLabel(tr('REAL_SCENE_UNKNOWN_NO_RELIABLE_NEW_SCENE_LOG_READ_2'))
         row.addWidget(self.scene_label)
         layout.addLayout(row)
-        self.status_label = QLabel(trs('已暂停：等待窗口识别。'))
+        self.status_label = QLabel(tr('PAUSED_WAITING_FOR_WINDOW_IDENTIFICATION_2'))
         self.status_label.setWordWrap(True)
         layout.addWidget(self.status_label)
-        self.frame_label = QLabel(trs('尚无实时画面'))
+        self.frame_label = QLabel(tr('NO_LIVE_VIEW_YET'))
         self.frame_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.frame_label.setMinimumSize(240, 160)
         layout.addWidget(self.frame_label, 1)
         buttons = QHBoxLayout()
-        refresh = QPushButton(trs('刷新'))
+        refresh = QPushButton(tr('REFRESH'))
         refresh.clicked.connect(self.refresh)
         buttons.addWidget(refresh)
-        front = QPushButton(trs('置前游戏'))
+        front = QPushButton(tr('FOREGROUND_GAME_2'))
         front.clicked.connect(self.foreground_game)
         buttons.addWidget(front)
-        self.pause_box = QCheckBox(trs('暂停捕获'))
+        self.pause_box = QCheckBox(tr('PAUSE_CAPTURE'))
         self.pause_box.toggled.connect(self._pause_changed)
         buttons.addWidget(self.pause_box)
-        save = QPushButton(trs('保存当前捕获 PNG…'))
+        save = QPushButton(tr('SAVE_CURRENT_CAPTURE_PNG'))
         save.clicked.connect(self.save_png)
         buttons.addWidget(save)
         layout.addLayout(buttons)
@@ -194,7 +194,7 @@ class GameRenderDialog(QDialog):
     def _pause_changed(self, paused):
         if paused:
             self.timer.stop()
-            self.status_label.setText(trs('已暂停：用户暂停；显示画面为上次捕获。'))
+            self.status_label.setText(tr('PAUSED_USER_PAUSED_THE_DISPLAYED_VIEW_IS_THE_LAST_CAPTURE_2'))
         elif self.isVisible():
             self.timer.start()
 
@@ -202,7 +202,7 @@ class GameRenderDialog(QDialog):
         if not shiboken6.isValid(self):
             return
         if self.pause_box.isChecked():
-            self.status_label.setText(trs('已暂停：用户暂停；显示画面为上次捕获。'))
+            self.status_label.setText(tr('PAUSED_USER_PAUSED_THE_DISPLAYED_VIEW_IS_THE_LAST_CAPTURE_2'))
             return
         try:
             self.descriptor = self.backend.describe()
@@ -217,7 +217,7 @@ class GameRenderDialog(QDialog):
             self._display_frame()
         except Exception as exc:
             self.last_frame = None
-            self.frame_label.setText(trs('捕获已暂停'))
+            self.frame_label.setText(tr('CAPTURE_PAUSED_2'))
             self.status_label.setText(f'Paused: window capture failed: {exc}')
 
     def _display_frame(self):
@@ -236,13 +236,13 @@ class GameRenderDialog(QDialog):
 
     def save_png(self):
         if self.last_frame is None:
-            self.status_label.setText(trs('已暂停：尚无可保存的捕获画面。'))
+            self.status_label.setText(tr('PAUSED_NO_CAPTURE_VIEW_TO_SAVE_YET_2'))
             return
-        path, _ = QFileDialog.getSaveFileName(self, trs('保存当前捕获 PNG'), 'wot_client_capture.png', 'PNG (*.png)')
+        path, _ = QFileDialog.getSaveFileName(self, tr('SAVE_CURRENT_CAPTURE_PNG_2'), 'wot_client_capture.png', 'PNG (*.png)')
         if path:
             try:
                 self.last_frame.save(path, format='PNG')
-                self.status_label.setText(trs('已保存上次捕获的可见像素 PNG。'))
+                self.status_label.setText(tr('SAVED_THE_LAST_CAPTURED_VISIBLE_PIXEL_PNG'))
             except OSError as exc:
                 self.status_label.setText(f'Save failed: {exc}')
 

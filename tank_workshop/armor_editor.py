@@ -10,7 +10,7 @@ import copy
 import math
 import numpy as np
 from PySide6.QtCore import Qt, Signal
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (QDialog, QHBoxLayout, QVBoxLayout, QLabel,
     QPushButton, QDoubleSpinBox, QSpinBox, QCheckBox, QComboBox, QFormLayout, QWidget)
 from PySide6.QtGui import QKeySequence, QShortcut
@@ -269,7 +269,7 @@ class ArmorViewport(Viewport):
         self.show_reference = True
         self.selection_mode = 'plate'
         self.gizmo_enabled = False
-        self.setToolTip(trs('左键选择 · Ctrl+左键多选 · A 全选 · Tab 切换模式 · 中键旋转 · Shift+中键平移 · 滚轮缩放 · F 聚焦'))
+        self.setToolTip(tr('LEFT_CLICK_SELECT_CTRL_LEFT_CLICK_MULTI_SELECT_A_SELECT_ALL'))
 
     def set_items(self, items):
         # Bail before touching buffers when this widget is a dead wrapper;
@@ -428,7 +428,7 @@ class ArmorEditorDialog(QDialog):
     def __init__(self, parent, scene, surfaces=None, *, health_defaults=None):
         super().__init__(parent)
         self.scene = scene
-        self.setWindowTitle(trs('第 8 步：装甲 / Havok 编辑'))
+        self.setWindowTitle(tr('STEP_8_ARMOR_HAVOK_EDITING_2'))
         self.resize(1140, 760)
         self.surfaces = []
         self.overrides = {}
@@ -437,28 +437,28 @@ class ArmorEditorDialog(QDialog):
         self.edit_mode = False
         self._active_face = None
         root = QVBoxLayout(self)
-        root.addWidget(QLabel(trs('3D 防护设计 · 装甲板 / 外挂模块受击体')))
+        root.addWidget(QLabel(tr('3D_PROTECTION_DESIGN_ARMOR_PLATES_EXTERNAL_MODULE_HIT_BODIES_2')))
         self.load_notice=QLabel();self.load_notice.setWordWrap(True);root.addWidget(self.load_notice)
         tools = QHBoxLayout()
-        self.native_button = QPushButton(trs('读取原生 Havok'))
-        self.obj_button = QPushButton(trs('导入外部碰撞 OBJ'))
+        self.native_button = QPushButton(tr('READ_NATIVE_HAVOK_2'))
+        self.obj_button = QPushButton(tr('IMPORT_EXTERNAL_COLLISION_OBJ_2'))
         self.mode_button = QPushButton()
         self.mode_button.clicked.connect(self.toggle_mode)
-        self.reference_toggle = QCheckBox(trs('原始模型参考（20% 不透明度）'))
+        self.reference_toggle = QCheckBox(tr('ORIGINAL_MODEL_REFERENCE_20_OPACITY_2'))
         self.reference_toggle.setChecked(True)
         for widget in (self.native_button, self.obj_button, self.mode_button, self.reference_toggle):
             tools.addWidget(widget)
         tools.addStretch()
         root.addLayout(tools)
-        self.native_export = QCheckBox(trs('随车辆包导出原生 Havok（即使未修改装甲厚度）'))
+        self.native_export = QCheckBox(tr('EXPORT_NATIVE_HAVOK_WITH_THE_VEHICLE_PACKAGE_EVEN_WITHOUT_AR_2'))
         self.native_export.setChecked(scene.settings.get('armor_native_enabled') is True)
-        self.native_export.setToolTip(trs('勾选时重新绑定选中部件的原生碰撞；不勾选则使用宿主碰撞。'))
+        self.native_export.setToolTip(tr('WHEN_CHECKED_REBIND_THE_SELECTED_PART_NATIVE_COLLISION_WHEN_2'))
         root.addWidget(self.native_export)
         from .vehicle_health import MAX_COMPONENT_HP
         saved_health = scene.settings.get('vehicle_health')
         hp = saved_health or health_defaults or {'hull': 1000, 'turret': 0}
         health_row = QHBoxLayout(); root.addLayout(health_row)
-        self.health_override = QCheckBox(trs('自定义车辆 HP'))
+        self.health_override = QCheckBox(tr('CUSTOM_VEHICLE_HP_2'))
         self.health_override.setChecked(saved_health is not None)
         self.hull_health = QSpinBox(); self.hull_health.setRange(1, MAX_COMPONENT_HP)
         self.turret_health = QSpinBox(); self.turret_health.setRange(0, MAX_COMPONENT_HP)
@@ -501,11 +501,11 @@ class ArmorEditorDialog(QDialog):
         side = QWidget(); side.setMaximumWidth(330); panel = QVBoxLayout(side); body.addWidget(side)
         self.surface_status = QLabel(); self.surface_status.setWordWrap(True); panel.addWidget(self.surface_status)
         self.status_label = self.surface_status
-        self.selection_label = QLabel(trs('未选中面')); self.selection_label.setWordWrap(True); panel.addWidget(self.selection_label)
+        self.selection_label = QLabel(tr('NO_FACE_SELECTED_2')); self.selection_label.setWordWrap(True); panel.addWidget(self.selection_label)
         self.object_panel = QWidget()
         object_form = QFormLayout(self.object_panel)
         object_form.setContentsMargins(0, 0, 0, 0)
-        self.object_hint = QLabel(trs('左键选择部件，Ctrl 多选，A 全选。输入世界坐标平移量。'))
+        self.object_hint = QLabel(tr('LEFT_CLICK_SELECT_PARTS_CTRL_MULTI_SELECT_A_SELECT_ALL_ENTER_2'))
         self.object_hint.setWordWrap(True)
         object_form.addRow(self.object_hint)
         self.offset_fields = []
@@ -517,7 +517,7 @@ class ArmorEditorDialog(QDialog):
             field.setSuffix(' m')
             self.offset_fields.append(field)
             object_form.addRow('Δ' + axis, field)
-        self.move_button = QPushButton(trs('平移选中碰撞部件'))
+        self.move_button = QPushButton(tr('TRANSLATE_SELECTED_COLLISION_PARTS_2'))
         self.move_button.clicked.connect(self.move_selection)
         object_form.addRow(self.move_button)
         panel.addWidget(self.object_panel)
@@ -529,28 +529,28 @@ class ArmorEditorDialog(QDialog):
         self.thickness_spin = QDoubleSpinBox(); self.thickness_spin.setRange(0, 2000)
         self.thickness_spin.setDecimals(2); self.thickness_spin.setSuffix(' mm')
         self.selection_mode_combo = QComboBox()
-        self.selection_mode_combo.addItem(trs('按装甲板'), 'plate')
-        self.selection_mode_combo.addItem(trs('按三角面'), 'triangle')
+        self.selection_mode_combo.addItem(tr('BY_ARMOR_PLATE'), 'plate')
+        self.selection_mode_combo.addItem(tr('BY_TRIANGLE_FACE'), 'triangle')
         form.addRow('Selection mode', self.selection_mode_combo)
         self.selection_mode_combo.currentIndexChanged.connect(self._selection_mode_changed)
         self.armor_type_combo = QComboBox()
-        self.armor_type_combo.addItem(trs('装甲（承受伤害）'), 'armor')
-        self.armor_type_combo.addItem(trs('间隔装甲（无伤害）'), 'spaced')
-        self.armor_type_combo.addItem(trs('外挂模块（无伤害）'), 'special_module')
-        self.thickness_label=QLabel(trs('装甲厚度'));form.addRow(self.thickness_label, self.thickness_spin); form.addRow('Type', self.armor_type_combo); edit_layout.addLayout(form)
+        self.armor_type_combo.addItem(tr('ARMOR_TAKES_DAMAGE_2'), 'armor')
+        self.armor_type_combo.addItem(tr('SPACED_ARMOR_NO_DAMAGE_2'), 'spaced')
+        self.armor_type_combo.addItem(tr('EXTERNAL_MODULE_NO_DAMAGE_2'), 'special_module')
+        self.thickness_label=QLabel(tr('ARMOR_THICKNESS'));form.addRow(self.thickness_label, self.thickness_spin); form.addRow('Type', self.armor_type_combo); edit_layout.addLayout(form)
         self.hit_behavior_label=QLabel();self.hit_behavior_label.setWordWrap(True);edit_layout.addWidget(self.hit_behavior_label)
         self.armor_type_combo.currentIndexChanged.connect(self._update_hit_behavior)
-        self.apply_button = QPushButton(trs('应用所选面')); edit_layout.addWidget(self.apply_button)
+        self.apply_button = QPushButton(tr('APPLY_SELECTED_FACES_2')); edit_layout.addWidget(self.apply_button)
         self.apply_button.clicked.connect(self.apply_selected)
-        self.reset_button = QPushButton(trs('重置受击体草稿')); panel.addWidget(self.reset_button)
+        self.reset_button = QPushButton(tr('RESET_HIT_BODY_DRAFT')); panel.addWidget(self.reset_button)
         self.reset_button.clicked.connect(self.reset_draft)
-        legend = QLabel(trs('受击类型填充颜色\n外挂模块（不扣车体 HP）：纯蓝\n间隔装甲（不扣车体 HP）：纯银灰，厚度见参数\n装甲（承受伤害）：0 mm 绿 → 黄 → 橙 → 红 → 500 mm 及以上紫\n所有板均显示轮廓；共面内部对角线隐藏\n厚度未知会扣的装甲为灰色，不代表 0 mm\n选中板：黄色轮廓；Ctrl+左键多选\n厚度颜色不代表撞击角有效装甲'))
+        legend = QLabel(tr('HIT_TYPE_FILL_COLORS_EXTERNAL_MODULE_DOES_NOT_DEDUCT_HULL_HP_2'))
         legend.setWordWrap(True); panel.addWidget(legend); panel.addStretch()
-        self.save_status_label = QLabel(trs('工程保存未导出；导出时单独验证：原配碰撞跟随实例变换；已验证的正向等比缩放/平移可生成私有碰撞候选。同一原生材质区域内板值不同、同角色多实体合并、模块绑定变更、未知形状或缺失另一端碰撞资源会阻止导出，不回退到宿主装甲。原始资源不被覆盖。'))
+        self.save_status_label = QLabel(tr('PROJECT_SAVE_NOT_EXPORTED_VERIFY_SEPARATELY_AT_EXPORT_ORIGIN_2'))
         note = self.save_status_label
         note.setWordWrap(True); root.addWidget(note)
         bottom = QHBoxLayout(); bottom.addStretch()
-        self.back_button = QPushButton(trs('返回装配')); self.finish_button = QPushButton(trs('完成装甲设计'))
+        self.back_button = QPushButton(tr('BACK_TO_ASSEMBLY')); self.finish_button = QPushButton(tr('FINISH_ARMOR_DESIGN'))
         bottom.addWidget(self.back_button); bottom.addWidget(self.finish_button); root.addLayout(bottom)
         self.back_button.clicked.connect(self.reject); self.finish_button.clicked.connect(self.accept)
         self.viewport.face_picked.connect(self._pick)
@@ -647,7 +647,7 @@ class ArmorEditorDialog(QDialog):
 
     def _update_surface_status(self):
         if not self.surfaces:
-            self.surface_status.setText(trs('无碰撞几何：请读取原生 Havok 或导入碰撞 OBJ。'))
+            self.surface_status.setText(tr('NO_COLLISION_GEOMETRY_READ_NATIVE_HAVOK_OR_IMPORT_A_COLLISIO'))
             self.surface_status.setToolTip('')
             return
         total = sum(len(s['indices']) for s in self.surfaces)
@@ -746,7 +746,7 @@ class ArmorEditorDialog(QDialog):
             self.thickness_spin.setValue(0 if thickness is None else thickness)
             self.armor_type_combo.setCurrentIndex(max(0,self.armor_type_combo.findData(kind)))
         else:
-            self.selection_label.setText(trs('未选中面'))
+            self.selection_label.setText(tr('NO_FACE_SELECTED_2'))
         if self.viewport.object_mode:
             names = list(dict.fromkeys(s.get('part_name', s['name']) for s in self.surfaces
                                        if s['id'] in self.selected_objects))

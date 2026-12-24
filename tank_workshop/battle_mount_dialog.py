@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (QDialog, QDoubleSpinBox, QFormLayout, QHBoxLayout
 from .battle_mount import battle_turret_joint_visual, JOINTS
 from .component_library import _resource_path
 from .native import parse_xml
-from .i18n import trs
+from .i18n import tr
 
 
 def _part_models(scene):
@@ -58,7 +58,7 @@ def garage_mounts(sources, nation, host):
 class BattleMountDialog(QDialog):
     def __init__(self, parent, scene, sources, nation, host):
         super().__init__(parent)
-        self.setWindowTitle(trs('战斗挂点（炮塔 / 火炮战斗位置）'))
+        self.setWindowTitle(tr('BATTLE_MOUNTS_BATTLE_POSITIONS_OF_TURRET_GUN_2'))
         self.setObjectName('battle_mount_dialog')
         self.scene = scene
         self.sources = sources
@@ -67,7 +67,7 @@ class BattleMountDialog(QDialog):
         self._original = dict(scene.settings.get('battle_mount') or {})
 
         root = QVBoxLayout(self)
-        note = QLabel(trs('车库位置读取车辆 XML；战斗位置读取每个部件视觉中的挂点节点。\n只改车库不会改变战斗——这就是“车库抬起、战斗不抬起”的原因。\n本面板修改战斗侧：导出时仅为此独立新车生成私有视觉资源；原始车辆资源保持不动。'))
+        note = QLabel(tr('HANGAR_POSITION_READS_THE_VEHICLE_XML_BATTLE_POSITION_READS_2'))
         note.setWordWrap(True)
         root.addWidget(note)
 
@@ -82,20 +82,20 @@ class BattleMountDialog(QDialog):
         form.addRow('Gun mount Z (forward/back)', self.gun_spins[2])
         root.addLayout(form)
 
-        self.status_label = QLabel(trs('尚未读取。'))
+        self.status_label = QLabel(tr('NOT_READ_YET'))
         self.status_label.setWordWrap(True)
         root.addWidget(self.status_label)
 
         buttons = QHBoxLayout()
-        read = QPushButton(trs('读取当前战斗挂点'))
+        read = QPushButton(tr('READ_CURRENT_BATTLE_MOUNTS'))
         read.setObjectName('battle_mount_read')
         read.clicked.connect(self.read_current)
         buttons.addWidget(read)
-        garage = QPushButton(trs('与车库挂点相同'))
+        garage = QPushButton(tr('SAME_AS_HANGAR_MOUNTS_2'))
         garage.setObjectName('battle_mount_match_garage')
         garage.clicked.connect(self.match_garage)
         buttons.addWidget(garage)
-        clear = QPushButton(trs('清除（使用原始）'))
+        clear = QPushButton(tr('CLEAR_USE_ORIGINAL_2'))
         clear.setObjectName('battle_mount_clear')
         clear.clicked.connect(self.clear_request)
         buttons.addWidget(clear)
@@ -103,9 +103,9 @@ class BattleMountDialog(QDialog):
 
         bottom = QHBoxLayout()
         bottom.addStretch()
-        cancel = QPushButton(trs('取消'))
+        cancel = QPushButton(tr('CANCEL'))
         cancel.clicked.connect(self.reject)
-        save = QPushButton(trs('保存战斗挂点'))
+        save = QPushButton(tr('SAVE_BATTLE_MOUNTS'))
         save.setObjectName('battle_mount_save')
         save.clicked.connect(self.accept)
         bottom.addWidget(cancel)
@@ -145,7 +145,7 @@ class BattleMountDialog(QDialog):
 
     def read_current(self):
         if not self.models:
-            self.status_label.setText(trs('工程中没有记录原生部件模型；无法读取战斗挂点。'))
+            self.status_label.setText(tr('PROJECT_HAS_NO_RECORDED_NATIVE_PART_MODELS_CANNOT_READ_BATTL_2'))
             return
         lines = []
         for role in ('hull', 'turret'):
@@ -183,7 +183,7 @@ class BattleMountDialog(QDialog):
     def clear_request(self):
         self.scene.settings.pop('battle_mount', None)
         self._original = {}
-        self.status_label.setText(trs('战斗挂点修改已清除；导出将使用原始共享视觉资源。'))
+        self.status_label.setText(tr('BATTLE_MOUNT_EDITS_CLEARED_EXPORT_WILL_USE_ORIGINAL_SHARED_V_2'))
 
     def request(self):
         """Return the settings payload, or {} when battle matches the original."""

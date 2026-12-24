@@ -3,14 +3,14 @@ from pathlib import Path
 import tempfile
 from PySide6.QtWidgets import QDialog, QVBoxLayout, QLabel, QPushButton, QFileDialog, QMessageBox
 from .helicopter_config import default_config, validate_config
-from .i18n import trs
+from .i18n import tr
 
 
 def run_helicopter_review(parent):
     config = validate_config(default_config(parent.scene), parent.scene)
     dialog = QDialog(parent)
     dialog.setObjectName('helicopter_review')
-    dialog.setWindowTitle(trs('直升机检查与导出'))
+    dialog.setWindowTitle(tr('HELICOPTER_REVIEW_EXPORT'))
     dialog.resize(680, 460)
     layout = QVBoxLayout(dialog)
     lines = ['Helicopter-specific config']
@@ -25,15 +25,15 @@ def run_helicopter_review(parent):
                   'Project saving includes rotor bindings, axes and flight control parameters.',
                   'Z10 candidate export includes configured rotors and flight runtime scripts; in-game performance still needs testing.'])
     label = QLabel('\n\n'.join(lines)); label.setWordWrap(True); layout.addWidget(label)
-    save = QPushButton(trs('保存当前工程')); save.clicked.connect(lambda: parent.guard(parent.save)); layout.addWidget(save)
-    export = QPushButton(trs('导出 Z10 飞行候选包'))
+    save = QPushButton(tr('SAVE_CURRENT_PROJECT')); save.clicked.connect(lambda: parent.guard(parent.save)); layout.addWidget(save)
+    export = QPushButton(tr('EXPORT_Z10_FLIGHT_CANDIDATE_PACKAGE'))
     vehicle = parent.scene.settings.get('vehicle', {})
     is_z10 = vehicle.get('name') == 'Ch_Z10ME'
     export.setEnabled(is_z10)
     if not is_z10:
-        export.setToolTip(trs('此导出器使用 Z10 车辆注册与运行期标识；当前工程可保存，其他车辆导出需要配置相应构建器。'))
+        export.setToolTip(tr('THIS_EXPORTER_USES_Z10_VEHICLE_REGISTRATION_AND_RUNTIME_IDEN_2'))
     def build():
-        folder = QFileDialog.getExistingDirectory(dialog, trs('选择新的候选包输出目录'))
+        folder = QFileDialog.getExistingDirectory(dialog, tr('SELECT_A_NEW_CANDIDATE_PACKAGE_OUTPUT_DIRECTORY'))
         if not folder:
             return
         import datetime
@@ -51,7 +51,7 @@ def run_helicopter_review(parent):
             candidate.save(path)
             package = build_z10(path, output, client)
         parent.log.appendPlainText('Helicopter candidate package: ' + str(package))
-        QMessageBox.information(dialog, trs('候选包已导出'), str(package))
+        QMessageBox.information(dialog, tr('CANDIDATE_PACKAGE_EXPORTED'), str(package))
     export.clicked.connect(lambda: parent.guard(build)); layout.addWidget(export)
-    close = QPushButton(trs('返回直升机工坊')); close.clicked.connect(dialog.accept); layout.addWidget(close)
+    close = QPushButton(tr('BACK_TO_HELICOPTER_WORKSHOP_2')); close.clicked.connect(dialog.accept); layout.addWidget(close)
     return dialog.exec()

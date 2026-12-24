@@ -10,7 +10,7 @@ import re
 import numpy as np
 
 from .core import Scene
-from .i18n import trs
+from .i18n import tr
 
 ARMOR_EXPORT_NOTICE = ('Armor per-face edits saved to project; Havok writing not yet wired;'
                        'This round game export does not yet include this part')
@@ -34,16 +34,16 @@ def _accepted(dialog):
 def _intro(parent):
     qt = _qt()
     dialog = qt.QDialog(parent)
-    dialog.setWindowTitle(trs('设计坦克外观'))
+    dialog.setWindowTitle(tr('DESIGN_YOUR_TANK_PRESENTATION_2'))
     dialog.setObjectName('armor_stage_intro')
     layout = qt.QVBoxLayout(dialog)
-    text = qt.QLabel(trs('接下来设计坦克装甲防护：查看真实碰撞装甲面，调整间隙与厚度（mm）。\n颜色标尺区分厚度；点击装甲面查看并编辑其参数。\n外观网格与碰撞装甲分开处理；若原生碰撞读取失败，导入碰撞 OBJ。'))
+    text = qt.QLabel(tr('NEXT_DESIGN_THE_TANK_ARMOR_PROTECTION_VIEW_REAL_COLLISION_AR_2'))
     text.setWordWrap(True)
     layout.addWidget(text)
     buttons = qt.QHBoxLayout()
-    back = qt.QPushButton(trs('返回外观调整'))
+    back = qt.QPushButton(tr('BACK_TO_APPEARANCE_ADJUSTMENT'))
     back.setObjectName('armor_intro_back')
-    enter = qt.QPushButton(trs('进入装甲设计'))
+    enter = qt.QPushButton(tr('ENTER_ARMOR_DESIGN'))
     enter.setObjectName('armor_intro_enter')
     back.clicked.connect(dialog.reject)
     enter.clicked.connect(dialog.accept)
@@ -143,8 +143,8 @@ def _confirm_reset(parent, editor, scene):
     if not _has_edits(editor, scene):
         return True
     qt = _qt()
-    answer = qt.QMessageBox.question(parent, trs('重新读取原始碰撞装甲'),
-                                    trs('重新读取将清除本阶段逐面装甲编辑，继续？'),
+    answer = qt.QMessageBox.question(parent, tr('RE_READ_ORIGINAL_COLLISION_ARMOR'),
+                                    tr('RE_READING_WILL_CLEAR_THIS_STAGE_PER_FACE_ARMOR_EDITS_CONTIN_2'),
                                     qt.QMessageBox.StandardButton.Yes | qt.QMessageBox.StandardButton.No,
                                     qt.QMessageBox.StandardButton.No)
     return answer == qt.QMessageBox.StandardButton.Yes
@@ -328,7 +328,7 @@ def run_armor_stage(parent, *, show_intro=True, load_native=True):
             _set_status(editor, text)
 
     def import_obj(*_args):
-        path, _filter = _qt().QFileDialog.getOpenFileName(editor, trs('导入碰撞 OBJ'), '', 'Collision OBJ (*.obj)')
+        path, _filter = _qt().QFileDialog.getOpenFileName(editor, tr('IMPORT_COLLISION_OBJ'), '', 'Collision OBJ (*.obj)')
         if not path:
             return
         if not _confirm_reset(editor, editor, working):
@@ -420,7 +420,7 @@ def review_summary(parent):
 def _review_dialog(parent, report):
     qt = _qt()
     dialog = qt.QDialog(parent)
-    dialog.setWindowTitle(trs('检查与导出'))
+    dialog.setWindowTitle(tr('REVIEW_EXPORT_2'))
     dialog.setObjectName('design_review')
     layout = qt.QVBoxLayout(dialog)
     summary = qt.QLabel(report['text'])
@@ -436,7 +436,7 @@ def _review_dialog(parent, report):
     export.setEnabled(report['can_export'])
     export.clicked.connect(dialog.accept)
     if report.get('collision_obj') and hasattr(parent, 'export_collision_havok'):
-        collision = qt.QPushButton(trs('导出碰撞补丁单包'))
+        collision = qt.QPushButton(tr('EXPORT_COLLISION_PATCH_SINGLE_PACKAGE_2'))
         collision.setObjectName('review_collision_export')
         def repair_collision(_checked=False):
             parent.guard(parent.export_collision_havok)

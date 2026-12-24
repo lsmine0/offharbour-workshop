@@ -15,7 +15,7 @@ import xml.etree.ElementTree as ET
 from .core import Scene
 from .native import import_static_model, parse_xml
 from .vehicles import ClientSources, NATIONS
-from .i18n import trs
+from .i18n import tr
 
 ROLES = ('chassis', 'hull', 'turret', 'gun')
 ROLE_LABELS = {'chassis': 'Tracks / chassis', 'hull': 'Hull', 'turret': 'Turret', 'gun': 'Gun barrel'}
@@ -363,10 +363,10 @@ if QDialog is not None:
             self.resize(1250, 620)
             layout = QVBoxLayout(self)
             source_row = QHBoxLayout()
-            source_row.addWidget(QLabel(trs('游戏目录')))
+            source_row.addWidget(QLabel(tr('GAME_DIRECTORY')))
             self.client_root = QLineEdit(str(getattr(sources, 'root', '')))
             self.client_root.setReadOnly(True)
-            self.choose_root_button = QPushButton(trs('选择游戏目录'))
+            self.choose_root_button = QPushButton(tr('SELECT_GAME_DIRECTORY'))
             source_row.addWidget(self.client_root, 1)
             source_row.addWidget(self.choose_root_button)
             layout.addLayout(source_row)
@@ -378,7 +378,7 @@ if QDialog is not None:
             note = QLabel(message)
             note.setWordWrap(True)
             layout.addWidget(note)
-            self.native_source=QCheckBox(trs('保留原车辆资源：同车底盘 / 车体 / 炮塔，配同国籍主炮（原生换炮）'))
+            self.native_source=QCheckBox(tr('KEEP_ORIGINAL_VEHICLE_RESOURCES_SAME_VEHICLE_CHASSIS_HULL_TU_2'))
             self.native_source.setObjectName('native_source_combination');self.native_source.setChecked(True);layout.addWidget(self.native_source)
             columns = QHBoxLayout()
             layout.addLayout(columns, 1)
@@ -394,9 +394,9 @@ if QDialog is not None:
             self.vehicle_combo.setMinimumWidth(210)
             form.addRow('Nation', self.nation_combo)
             form.addRow('Vehicle search (internal name)', self.vehicle_combo)
-            self.select_all = QCheckBox(trs('全选当前车辆部件'))
+            self.select_all = QCheckBox(tr('SELECT_ALL_CURRENT_VEHICLE_PARTS'))
             form.addRow(self.select_all)
-            self.add_button = QPushButton(trs('添加到装配'))
+            self.add_button = QPushButton(tr('ADD_TO_ASSEMBLY_2'))
             self.add_button.setEnabled(False)
             self.add_button.setVisible(not single_vehicle)
             form.addRow(self.add_button)
@@ -408,11 +408,11 @@ if QDialog is not None:
             columns.addWidget(self.tree, 1)
             basket_panel = QWidget()
             basket_layout = QVBoxLayout(basket_panel)
-            basket_layout.addWidget(QLabel(trs('跨车装配进入 3D')))
+            basket_layout.addWidget(QLabel(tr('CROSS_VEHICLE_ASSEMBLY_TO_ENTER_3D_2')))
             self.basket_tree = QTreeWidget()
             self.basket_tree.setHeaderLabels(['Part', 'Nation / vehicle / source name'])
             self.basket_tree.setSelectionMode(QTreeWidget.SelectionMode.ExtendedSelection)
-            self.remove_button = QPushButton(trs('移除所选'))
+            self.remove_button = QPushButton(tr('REMOVE_SELECTED'))
             self.remove_button.setEnabled(False)
             basket_layout.addWidget(self.basket_tree, 1)
             basket_layout.addWidget(self.remove_button)
@@ -423,9 +423,9 @@ if QDialog is not None:
             layout.addWidget(self.error_label)
             buttons = QHBoxLayout()
             buttons.addStretch()
-            self.import_button = QPushButton(trs('使用装配并进入 3D'))
+            self.import_button = QPushButton(tr('USE_ASSEMBLY_AND_ENTER_3D_2'))
             self.import_button.setEnabled(False)
-            self.cancel_button = QPushButton(trs('取消'))
+            self.cancel_button = QPushButton(tr('CANCEL'))
             buttons.addWidget(self.import_button)
             buttons.addWidget(self.cancel_button)
             layout.addLayout(buttons)
@@ -447,7 +447,7 @@ if QDialog is not None:
             return self.nation_combo.currentData()
 
         def choose_client_root(self):
-            root = QFileDialog.getExistingDirectory(self, trs('选择 World of Tanks 游戏目录'), self.client_root.text())
+            root = QFileDialog.getExistingDirectory(self, tr('SELECT_WORLD_OF_TANKS_GAME_DIRECTORY'), self.client_root.text())
             if root:
                 self.set_client_root(root)
 
@@ -526,7 +526,7 @@ if QDialog is not None:
             vehicle = self.vehicle_combo.currentText().strip()
             if not vehicle:
                 self._update_selection()
-                self.error_label.setText(trs('该国家没有可读的车辆条目。'))
+                self.error_label.setText(tr('THIS_NATION_HAS_NO_READABLE_VEHICLE_ENTRIES_2'))
                 return
             try:
                 self._parts = list_vehicle_parts(self.sources, self._nation(), vehicle)
@@ -538,7 +538,7 @@ if QDialog is not None:
                     item.setToolTip(0, part['nation'] + ' / ' + part['vehicle'] + '\n' + part['origin'])
                     self.tree.addTopLevelItem(item)
                 if not self._parts:
-                    self.error_label.setText(trs('没有可列出的完整模型（models/undamaged）；未解析的共享部件不列出。'))
+                    self.error_label.setText(tr('NO_COMPLETE_MODELS_MODELS_UNDAMAGED_TO_LIST_UNPARSED_SHARED'))
                 self._update_selection()
             except Exception as error:
                 self._error(error)
@@ -565,7 +565,7 @@ if QDialog is not None:
         def stage_checked_parts(self):
             parts = self._checked_parts()
             if not parts:
-                self.error_label.setText(trs('请先勾选当前车辆部件。'))
+                self.error_label.setText(tr('PLEASE_TICK_THE_CURRENT_VEHICLE_PARTS_FIRST_2'))
                 return
             self.staged_parts = self._dedupe(self.staged_parts + parts)
             self._refresh_basket()
@@ -609,7 +609,7 @@ if QDialog is not None:
                 return
             parts = self._dedupe(self.staged_parts + self._checked_parts())
             if not parts:
-                self.error_label.setText(trs('请至少勾选一个部件或添加到装配。'))
+                self.error_label.setText(tr('PLEASE_TICK_AT_LEAST_ONE_PART_OR_ADD_TO_THE_ASSEMBLY_2'))
                 return
             self.selected_parts = parts
             super().accept()

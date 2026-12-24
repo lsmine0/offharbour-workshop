@@ -36,7 +36,8 @@ def find_py27(base=None):
         if candidate.is_file():
             return candidate
     root = Path(base).resolve() if base else Path(__file__).resolve().parent.parent
-    for relative in (('核心工具与脚本', '02_核心工具', 'python27_embed', 'python.exe'),
+    for relative in (('core_tools', 'python27_embed', 'python.exe'),
+                    ('核心工具与脚本', '02_核心工具', 'python27_embed', 'python.exe'),
                     ('Core Tools & Scripts', '02_Core Tools', 'python27_embed', 'python.exe')):
         candidate = root.joinpath(*relative)
         if candidate.is_file():

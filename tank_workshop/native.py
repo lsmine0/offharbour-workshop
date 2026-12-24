@@ -4,13 +4,14 @@ import os,struct,io,importlib.util
 import xml.etree.ElementTree as ET
 import numpy as np
 from .core import Mesh,Material,Node,uid
-from .i18n import trs
+from .i18n import tr
 
 _BW=None
 
 def _bw_pack5_candidates():
     root=Path(__file__).resolve().parent.parent
     return [root.joinpath(*relative) for relative in (
+        ('core_tools', 'bw_pack5.py'),
         ('核心工具与脚本', '02_核心工具', 'bw_pack5.py'),
         ('Core Tools & Scripts', '02_Core Tools', 'bw_pack5.py'))]
 
@@ -40,7 +41,7 @@ def packed_module():
     if _BW is None:
         source=_find_bw_pack5()
         if source is None:
-            raise ValueError(trs('PACKED XML解码依赖bw_pack5.py缺失。')+' '
+            raise ValueError(tr('PACKED_XML_DECODING_DEPENDS_ON_MISSING_BW_PACK5_PY')+' '
                              +'; '.join(str(p) for p in _bw_pack5_candidates()))
         spec=importlib.util.spec_from_file_location('_workshop_bw_pack5',source);_BW=importlib.util.module_from_spec(spec);spec.loader.exec_module(_BW)
     return _BW

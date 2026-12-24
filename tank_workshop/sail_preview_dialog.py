@@ -4,7 +4,7 @@ import time
 import numpy as np
 import shiboken6
 from PySide6.QtCore import Qt, QTimer
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QFormLayout,
     QWidget, QLabel, QPushButton, QListWidget, QListWidgetItem, QSlider,
     QDoubleSpinBox, QCheckBox, QDialogButtonBox)
@@ -60,7 +60,7 @@ class SailPreviewDialog(QDialog):
         self.setWindowTitle('Ship sail · {} v{}'.format(title, preview_revision))
         self.resize(1360, 860)
         layout = QVBoxLayout(self)
-        note = QLabel(trs('每块帆顶边固定 · 向下展放 / 向上收起 · 预览不修改原始网格或 DEV 游戏包'), self)
+        note = QLabel(tr('EACH_SAIL_TOP_EDGE_FIXED_UNFURL_DOWNWARD_FURL_UPWARD_PREVIEW_2'), self)
         note.setWordWrap(True)
         layout.addWidget(note)
         body = QHBoxLayout(); layout.addLayout(body, 1)
@@ -69,22 +69,22 @@ class SailPreviewDialog(QDialog):
         self.sail_list = QListWidget(self)
         self.sail_list.setObjectName('sail_binding_list')
         controls.addWidget(self.sail_list, 1)
-        self.selected_only = QCheckBox(trs('仅调整所选帆'), self)
+        self.selected_only = QCheckBox(tr('ADJUST_SELECTED_SAIL_ONLY_2'), self)
         controls.addWidget(self.selected_only)
         row = QHBoxLayout(); controls.addLayout(row)
-        self.deploy_button = QPushButton(trs('展放 ↓'), self)
-        self.furl_button = QPushButton(trs('收起 ↑'), self)
+        self.deploy_button = QPushButton(tr('UNFURL_2'), self)
+        self.furl_button = QPushButton(tr('FURL_2'), self)
         self.deploy_button.clicked.connect(lambda: self.animate_to(1.0))
         self.furl_button.clicked.connect(lambda: self.animate_to(0.0))
         row.addWidget(self.deploy_button); row.addWidget(self.furl_button)
-        self.pause_button = QPushButton(trs('暂停'), self)
+        self.pause_button = QPushButton(tr('PAUSE'), self)
         self.pause_button.clicked.connect(self.toggle_play)
         controls.addWidget(self.pause_button)
-        self.loop = QCheckBox(trs('往复收放循环'), self)
+        self.loop = QCheckBox(tr('PING_PONG_RETRACTION_LOOP_2'), self)
         self.loop.setChecked(bool(self.config.get('loop', False)))
         self.loop.toggled.connect(self._loop_changed)
         controls.addWidget(self.loop)
-        self.natural_stagger = QCheckBox(trs('自然错落'), self)
+        self.natural_stagger = QCheckBox(tr('NATURAL_STAGGER_2'), self)
         self.natural_stagger.setChecked(bool(self.config.get('natural_stagger', True)))
         controls.addWidget(self.natural_stagger)
         self.progress_label = QLabel(self)
@@ -120,9 +120,9 @@ class SailPreviewDialog(QDialog):
         form.addRow('Sail billow', self.billow_strength)
         self.status = QLabel(self); self.status.setWordWrap(True)
         controls.addWidget(self.status)
-        focus = QPushButton(trs('聚焦所选帆'), self)
+        focus = QPushButton(tr('FOCUS_SELECTED_SAIL_2'), self)
         focus.clicked.connect(self.focus_selected); controls.addWidget(focus)
-        whole = QPushButton(trs('查看整船'), self)
+        whole = QPushButton(tr('VIEW_WHOLE_SHIP_2'), self)
         whole.clicked.connect(lambda: self.viewport.frame_all()); controls.addWidget(whole)
         self.viewport = Viewport(self)
         self.viewport.setObjectName('sail_preview_viewport')
@@ -320,7 +320,7 @@ class SailPreviewDialog(QDialog):
         if hasattr(self.owner, 'snapshot'): self.owner.snapshot()
         self.scene.settings['sail_cloth'] = config
         if hasattr(self.owner, 'refresh'): self.owner.refresh()
-        self.status.setText(trs('帆设置已应用；在工坊中使用“保存工程”写入工程。原始网格未改变。'))
+        self.status.setText(tr('SAIL_SETTINGS_APPLIED_USE_SAVE_PROJECT_IN_THE_WORKSHOP_TO_WR_2'))
 
     def done(self, result):
         if hasattr(self, 'timer'): self.timer.stop()

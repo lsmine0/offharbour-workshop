@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt, QPointF
 from PySide6.QtGui import QColor, QPainter, QPen
 from PySide6.QtWidgets import QWidget
 import shiboken6
-from .i18n import trs
+from .i18n import tr
 
 
 class AxisNavigator(QWidget):
@@ -19,7 +19,7 @@ class AxisNavigator(QWidget):
         # context is current (e.g. during a modal dialog's event loop)
         # corrupts the refcount and aborts with "none_dealloc".
         self.setFixedSize(88, 88)
-        self.setToolTip(trs('拖动环绕视图；点击 X / Y / Z 端点切换为精确正交视图'))
+        self.setToolTip(tr('DRAG_TO_ORBIT_VIEW_CLICK_X_Y_Z_ENDPOINTS_TO_SWITCH_TO_PRECIS_2'))
         self.setCursor(Qt.CursorShape.OpenHandCursor)
         self._press = self._last = None
         self._dragged = False

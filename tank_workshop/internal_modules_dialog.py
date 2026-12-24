@@ -4,7 +4,7 @@ from copy import deepcopy
 import numpy as np
 
 from PySide6.QtCore import QSignalBlocker
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (QComboBox, QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
                                QGroupBox, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSpinBox,
                                QVBoxLayout, QWidget)
@@ -38,7 +38,7 @@ class InternalModulesDialog(QDialog):
                  parts=None, pose_provider=None, hull_id=None):
         super().__init__(parent)
         self.setObjectName('internal_modules_dialog')
-        self.setWindowTitle(trs('构建向导 · 船员与内部模块'))
+        self.setWindowTitle(tr('BUILD_WIZARD_CREW_AND_INTERNAL_MODULES_2'))
         self.defaults = dict(health)
         self.fields = {}
         self.positions = {}
@@ -87,16 +87,16 @@ class InternalModulesDialog(QDialog):
                 self._pose_fields[key] = spin
                 pose_form.addRow(name + (' yaw preview' if role == 'turret' else ' pitch preview'), spin)
             if self._pose_fields:
-                reset = QPushButton(trs('重置预览'), panel)
+                reset = QPushButton(tr('RESET_PREVIEW_2'), panel)
                 reset.clicked.connect(self._reset_pose)
                 pose_form.addRow(reset)
                 layout.addLayout(pose_form)
-        layout.addWidget(QLabel(trs('XYZ 为所选跟随部件的局部坐标（米）'), panel))
-        group = QGroupBox(trs('模块耐久与位置'), self)
+        layout.addWidget(QLabel(tr('XYZ_IS_THE_LOCAL_COORDINATE_METERS_OF_THE_SELECTED_FOLLOW_PA'), panel))
+        group = QGroupBox(tr('MODULE_DURABILITY_AND_POSITION'), self)
         form = QFormLayout(group)
         for key, label in LABELS.items():
             if key not in health:
-                form.addRow(label, QLabel(trs('当前模板没有可读的耐久数据'), group))
+                form.addRow(label, QLabel(tr('CURRENT_TEMPLATE_HAS_NO_READABLE_DURABILITY_DATA_2'), group))
             else:
                 row = QWidget(group)
                 controls = QHBoxLayout(row)
@@ -140,7 +140,7 @@ class InternalModulesDialog(QDialog):
         roster = QLabel('Crew: ' + ('、'.join(names) if names else 'Current template has no crew data'), self)
         roster.setWordWrap(True)
         layout.addWidget(roster)
-        crew_group = QGroupBox(trs('船员座位与跟随部件'), self)
+        crew_group = QGroupBox(tr('CREW_SEAT_AND_FOLLOW_PART_2'), self)
         crew_form = QFormLayout(crew_group)
         self.crew_positions = {}
         crew_names = {}
@@ -165,7 +165,7 @@ class InternalModulesDialog(QDialog):
             crew_form.addRow(name, row)
             crew_form.addRow(name + 'Follow', self._attachment_box('crew:' + key))
         layout.addWidget(crew_group)
-        note = QLabel(trs('位置与跟随关系保存到工程，供工坊预览。'), self)
+        note = QLabel(tr('POSITION_AND_FOLLOW_RELATION_ARE_SAVED_TO_THE_PROJECT_FOR_WO_2'), self)
         note.setWordWrap(True)
         layout.addWidget(note)
         buttons = QDialogButtonBox(self)
@@ -192,7 +192,7 @@ class InternalModulesDialog(QDialog):
         for key, (name, _, _) in self._parts.items():
             box.addItem(name, key)
         if box.findData(saved) < 0:
-            box.addItem(trs('原始跟随部件缺失'), saved)
+            box.addItem(tr('ORIGINAL_FOLLOW_PART_IS_MISSING_2'), saved)
         box.setCurrentIndex(box.findData(saved))
         box.currentIndexChanged.connect(lambda _index: self._change_attachment(uid))
         self._attachment_boxes[uid] = box

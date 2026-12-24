@@ -8,7 +8,7 @@ from pathlib import Path
 import argparse, json, datetime, sys
 import numpy as np
 from PySide6.QtCore import Qt, Signal
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QDoubleSpinBox, QPushButton, QMessageBox, QPlainTextEdit, QDockWidget)
 from OpenGL.GL import glGetDoublev, glGetIntegerv, GL_MODELVIEW_MATRIX, GL_PROJECTION_MATRIX, GL_VIEWPORT
@@ -118,7 +118,7 @@ class MarkerViewport(Viewport):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.triangles = np.zeros((0, 3, 3))
-        self.setToolTip(trs('在船体上左键：把吃水线放到该高度；右键或中键拖动仍环绕视图。'))
+        self.setToolTip(tr('LEFT_CLICK_ON_THE_HULL_PLACE_THE_WATERLINE_AT_THAT_HEIGHT_RI_2'))
 
     def ray(self, x, y):
         self.makeCurrent()
@@ -174,7 +174,7 @@ class MarkerViewport(Viewport):
 class Window(QMainWindow):
     def __init__(self, scene, triangles, draft):
         super().__init__()
-        self.setWindowTitle(trs('ZBD86 吃水线标记 — 工坊'))
+        self.setWindowTitle(tr('ZBD86_DRAFT_LINE_MARKER_WORKSHOP_2'))
         self.scene, self.triangles = scene, triangles
         self.base_items, self.base_triangles = scene_items(scene)
         self.viewport = MarkerViewport(self)
@@ -187,7 +187,7 @@ class Window(QMainWindow):
 
         panel = QWidget()
         layout = QVBoxLayout(panel)
-        layout.addWidget(QLabel(trs('在船体上左键：吃水线落到点击处。\n滚轮缩放，中键拖动旋转，Shift+拖动平移。')))
+        layout.addWidget(QLabel(tr('LEFT_CLICK_THE_HULL_THE_WATERLINE_LANDS_AT_THE_CLICK_WHEEL_T_2')))
         self.height_spin = QDoubleSpinBox()
         self.height_spin.setDecimals(4)
         self.height_spin.setSingleStep(.005)
@@ -195,12 +195,12 @@ class Window(QMainWindow):
         self.height_spin.setValue(draft)
         self.height_spin.setSuffix(' m')
         row = QHBoxLayout()
-        row.addWidget(QLabel(trs('吃水线 Y（模型坐标）')))
+        row.addWidget(QLabel(tr('DRAFT_LINE_Y_MODEL_COORDINATES')))
         row.addWidget(self.height_spin)
         layout.addLayout(row)
         self.readout = QLabel()
         layout.addWidget(self.readout)
-        self.hint = QLabel(trs('原始地面对应 Y=0，履带底部 Y≈0.00001。draft_m 直接等于标记的 Y。'))
+        self.hint = QLabel(tr('ORIGINAL_GROUND_CORRESPONDS_TO_Y_0_TRACK_BOTTOM_Y_0_00001_DR_2'))
         self.hint.setWordWrap(True)
         layout.addWidget(self.hint)
         for label, slot, tip in (('Move waterline down 5mm', lambda: self.bump(-.005), ''),
@@ -238,7 +238,7 @@ class Window(QMainWindow):
         if quads is not None:
             items.append(quad_item('waterline', quads, (.25, .95, 1.)))
         else:
-            self.log.appendPlainText(trs('该高度未与船体相交；吃水线不可见；请尝试其他高度。'))
+            self.log.appendPlainText(tr('THIS_HEIGHT_DOES_NOT_INTERSECT_THE_HULL_THE_WATERLINE_IS_INV_2'))
         self.viewport.set_items(items)
         lo, hi, bottom, top = self.bounds
         self.readout.setText('draft_m = %.4f m    (hull Y %.3f … %.3f)' % (height, bottom, top))
@@ -248,7 +248,7 @@ class Window(QMainWindow):
         height = float(self.height_spin.value())
         quads = contour(self.triangles, height)
         if quads is None:
-            QMessageBox.warning(self, trs('吃水线'), trs('该高度未与船体相交；请先将吃水线放在船体上。'))
+            QMessageBox.warning(self, tr('DRAFT_LINE'), tr('THIS_HEIGHT_DOES_NOT_INTERSECT_THE_HULL_FIRST_PLACE_THE_WATE_2'))
             return
         payload = {'draft_m': round(height, 4), 'source_obj': str(OBJ),
                    'method': 'plane/vertex intersection of the native ZBD86 mesh; origin is the track bottom',
@@ -262,7 +262,7 @@ class Window(QMainWindow):
 
     def copy(self):
         QApplication.clipboard().setText('%.4f' % float(self.height_spin.value()))
-        self.log.appendPlainText(trs('draft_m 已复制到剪贴板。'))
+        self.log.appendPlainText(tr('DRAFT_M_COPIED_TO_CLIPBOARD'))
 
 
 def main():

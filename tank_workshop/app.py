@@ -5,9 +5,10 @@ import numpy as np
 from PySide6.QtCore import Qt,QTimer
 from PySide6.QtGui import QAction,QKeySequence
 from PySide6.QtWidgets import (QApplication,QMainWindow,QWidget,QVBoxLayout,QFormLayout,QHBoxLayout,QTreeWidget,QTreeWidgetItem,QDockWidget,QDoubleSpinBox,QLineEdit,QComboBox,QCheckBox,QPushButton,QFileDialog,QMessageBox,QInputDialog,QPlainTextEdit,QLabel,QTabWidget,QSpinBox,QMenu,QDialog,QStackedWidget)
+from . import _none_guard  # noqa: F401  (installs the shiboken None-refcount guard)
 from .viewport import Viewport,configure_gl
 from .core import Scene
-from .i18n import trs, initialize_language, get_language, set_language, save_language
+from .i18n import tr, initialize_language, get_language, set_language, save_language
 from .prerequisites import PREREQUISITES, check_and_install
 from .app_settings import detect_client_version, load_client_settings, save_client_settings
 
@@ -86,7 +87,7 @@ def import_assembly_instances(scene,sources,instances,cache_root):
 
 class Window(QMainWindow):
     def __init__(self):
-        super().__init__();self.setWindowTitle(trs('WoT 坦克工坊 · 开发版'));self.resize(1500,950)
+        super().__init__();self.setWindowTitle(tr('WOT_TANK_WORKSHOP_DEVELOPMENT_BUILD'));self.resize(1500,950)
         self.scene=Scene();self.project=None;self.history=[];self.future=[];self.loading=False;self.weapon_poses={};self.dirty=False;self._docks_fixed=False;self.compatibility_inventory=None;self.workbench_category=None;self.workbench_step=0
         self.scene.settings.update(export_normal_sign=-1,normal_conversion_rule='wot_N_only_v1')
         from .gui_presets import apply_gui_preset
@@ -122,21 +123,21 @@ class Window(QMainWindow):
         self.build_properties();self.build_vehicle();self.build_menus()
         self.tabs.setMinimumWidth(300);self.dock_left.setMinimumWidth(240);self.dock_right.setMinimumWidth(340)
         self.viewport.setMinimumWidth(320)
-        self.statusBar().showMessage(trs('X 左右 / Y 向上 / Z 前后 · 光照预设为近似，尚未完成 WoT shader 对照校准'))
+        self.statusBar().showMessage(tr('X_LEFT_RIGHT_Y_UP_Z_FORWARD_BACK_LIGHTING_PRESETS_ARE_APPROX'))
         self.update_title()
         self._build_workbench_shell()
         self.prerequisite_status=QLabel('')
         self.prerequisite_status.setObjectName('prerequisite_status')
         self.statusBar().addPermanentWidget(self.prerequisite_status)
         self.prerequisite_report=None
-        self.log.appendPlainText(trs('开发工作台：支持对象装配。完整游戏车辆导出与 Havok 编码逐项验收；候选资源不等于已验证成品车。'))
+        self.log.appendPlainText(tr('DEVELOPMENT_WORKBENCH_SUPPORTS_OBJECT_ASSEMBLY_FULL_GAME_VEH'))
         QTimer.singleShot(0,self.refresh_client_inventory)
     def open_project_from_home(self):
-        path, _ = QFileDialog.getOpenFileName(self, trs('打开已有工坊工程'), str(ROOT / 'projects'), trs('Workshop Project') + ' (*.wotproj *.json)')
+        path, _ = QFileDialog.getOpenFileName(self, tr('OPEN_EXISTING_WORKSHOP_PROJECT'), str(ROOT / 'projects'), tr('WORKSHOP_PROJECT') + ' (*.wotproj *.json)')
         if not path:
             return False
-        if self.dirty and QMessageBox.question(self, trs('打开工程'),
-                trs('放弃当前未保存修改，打开所选工程？')) != QMessageBox.StandardButton.Yes:
+        if self.dirty and QMessageBox.question(self, tr('OPEN_PROJECT'),
+                tr('DISCARD_CURRENT_UNSAVED_CHANGES_AND_OPEN_THE_SELECTED_PROJEC')) != QMessageBox.StandardButton.Yes:
             return False
         self.open_project(path)
         return True
@@ -168,7 +169,7 @@ class Window(QMainWindow):
         for dock in (self.dock_left, self.dock_right, self.dock_log):
             dock.setVisible(False)
         self._central_stack.setCurrentWidget(self._home_page)
-        self.setWindowTitle(trs('WoT 载具工坊'))
+        self.setWindowTitle(tr('WOT_VEHICLE_WORKSHOP'))
 
     def enter_home(self):
         self.workbench_category = None
@@ -181,7 +182,7 @@ class Window(QMainWindow):
         for dock in (self.dock_left, self.dock_right, self.dock_log):
             dock.setVisible(False)
         self._central_stack.setCurrentWidget(self._home_page)
-        self.setWindowTitle(trs('WoT 载具工坊'))
+        self.setWindowTitle(tr('WOT_VEHICLE_WORKSHOP'))
 
     def change_language(self):
         from .language_dialog import choose_language
@@ -192,9 +193,9 @@ class Window(QMainWindow):
         try:
             save_language(code)
         except OSError:
-            QMessageBox.warning(self, trs('语言已保存'), trs('Failed to write the language setting; the selected language still applies for this session.'))
+            QMessageBox.warning(self, tr('LANGUAGE_SAVED'), tr('FAILED_TO_WRITE_THE_LANGUAGE_SETTING_THE_SELECTED_LANGUAGE_S'))
         else:
-            QMessageBox.information(self, trs('语言已保存'), trs('The interface language takes effect on the next launch.'))
+            QMessageBox.information(self, tr('LANGUAGE_SAVED'), tr('THE_INTERFACE_LANGUAGE_TAKES_EFFECT_ON_THE_NEXT_LAUNCH'))
         return True
 
     def choose_workbench(self, key):
@@ -204,8 +205,8 @@ class Window(QMainWindow):
             if self.scene.nodes and self.scene.settings.get('workbench_category') == 'ship_external':
                 self.enter_workbench('ship_external', editing=True)
                 return True
-            if self.dirty and QMessageBox.question(self, trs('新建船舶工程'),
-                    trs('放弃当前未保存修改，创建船舶工程？')) != QMessageBox.StandardButton.Yes:
+            if self.dirty and QMessageBox.question(self, tr('NEW_SHIP_PROJECT'),
+                    tr('DISCARD_CURRENT_UNSAVED_CHANGES_AND_CREATE_A_SHIP_PROJECT')) != QMessageBox.StandardButton.Yes:
                 return False
             return self.start_ship_external()
         if key != 'helicopter_external':
@@ -215,14 +216,14 @@ class Window(QMainWindow):
     def show_aircraft_types(self):
         self.enter_home()
         self._central_stack.setCurrentWidget(self._aircraft_type_page)
-        self.setWindowTitle(trs('WoT 飞机工坊 · 选择机型'))
+        self.setWindowTitle(tr('WOT_AIRCRAFT_WORKSHOP_CHOOSE_AIRCRAFT_TYPE'))
 
     def choose_aircraft_type(self, kind):
         if kind == 'fixed_wing':
             if self.scene.nodes and self.scene.settings.get('workbench_category') == 'fixed_wing_external':
                 return self.enter_workbench('fixed_wing_external', editing=True)
-            if self.dirty and QMessageBox.question(self, trs('新建固定翼工程'),
-                    trs('放弃当前未保存修改，创建固定翼模型工程？')) != QMessageBox.StandardButton.Yes:
+            if self.dirty and QMessageBox.question(self, tr('NEW_FIXED_WING_PROJECT'),
+                    tr('DISCARD_CURRENT_UNSAVED_CHANGES_AND_CREATE_A_FIXED_WING_MODE')) != QMessageBox.StandardButton.Yes:
                 return False
             return self.start_fixed_wing_external()
         if kind != 'helicopter':
@@ -233,8 +234,8 @@ class Window(QMainWindow):
                        'helicopter' in settings or 'z10me_ground' in settings)
         if self.scene.nodes and is_aircraft:
             return self.enter_workbench(key, editing=True)
-        if self.dirty and QMessageBox.question(self, trs('新建飞机工程'),
-                trs('放弃当前未保存修改，创建新飞机工程？')) != QMessageBox.StandardButton.Yes:
+        if self.dirty and QMessageBox.question(self, tr('NEW_AIRCRAFT_PROJECT'),
+                tr('DISCARD_CURRENT_UNSAVED_CHANGES_AND_CREATE_A_NEW_AIRCRAFT_PR')) != QMessageBox.StandardButton.Yes:
             return False
         if not self.start_helicopter_external():
             return False
@@ -248,13 +249,13 @@ class Window(QMainWindow):
             not any(key in self.scene.settings for key in ('helicopter', 'z10me_ground')) and
             self.scene.settings.get('workbench_category') not in ('helicopter_external', 'fixed_wing_external', 'ship_external'))
         self._central_stack.setCurrentWidget(self._tank_source_page)
-        self.setWindowTitle(trs('WoT 坦克工坊 · 选择模型来源'))
+        self.setWindowTitle(tr('WOT_TANK_WORKSHOP_CHOOSE_MODEL_SOURCE'))
 
     def start_tank_project(self, source):
         if source not in ('combine', 'obj'):
             raise ValueError('Unknown model source: ' + str(source))
-        if self.dirty and QMessageBox.question(self, trs('新建坦克工程'),
-                trs('放弃当前未保存修改，创建新坦克工程？')) != QMessageBox.StandardButton.Yes:
+        if self.dirty and QMessageBox.question(self, tr('NEW_TANK_PROJECT'),
+                tr('DISCARD_CURRENT_UNSAVED_CHANGES_AND_CREATE_A_NEW_TANK_PROJEC')) != QMessageBox.StandardButton.Yes:
             return False
         if not self.start_linear_workflow(source=source, model_only=True):
             return False
@@ -293,7 +294,7 @@ class Window(QMainWindow):
         self.workbench_bar.redo_button.clicked.connect(lambda: self.guard(self.redo))
         self.workbench_bar.bind_export(lambda: self.guard(self.review_current_workbench))
         if key == 'fixed_wing_external':
-            self.workbench_bar.export_button.setText(trs('游戏导出（待接入）'))
+            self.workbench_bar.export_button.setText(tr('GAME_EXPORT_PENDING_INTEGRATION'))
             self.workbench_bar.export_button.setEnabled(False)
             self.workbench_bar.next_button.setVisible(False)
         self.workbench_bar.set_step(0)
@@ -381,7 +382,7 @@ class Window(QMainWindow):
         report = validate_ship(self.scene)
         dialog = QDialog(self)
         dialog.setObjectName('ship_review_dialog')
-        dialog.setWindowTitle(trs('船舶工坊 · 检查与导出'))
+        dialog.setWindowTitle(tr('SHIP_WORKSHOP_REVIEW_EXPORT'))
         dialog.resize(760, 560)
         layout = QVBoxLayout(dialog)
         text = QPlainTextEdit(dialog)
@@ -389,9 +390,9 @@ class Window(QMainWindow):
         text.setPlainText(report['text'])
         layout.addWidget(text)
         row = QHBoxLayout()
-        save = QPushButton(trs('保存船舶工程'), dialog)
+        save = QPushButton(tr('SAVE_SHIP_PROJECT'), dialog)
         save.clicked.connect(lambda: self.guard(self.save))
-        export = QPushButton(trs('导出船舶设计包'), dialog)
+        export = QPushButton(tr('EXPORT_SHIP_DESIGN_PACKAGE'), dialog)
         export.setEnabled(report['ok'])
         exported = []
         def finish():
@@ -400,7 +401,7 @@ class Window(QMainWindow):
                 exported.append(result)
                 dialog.accept()
         export.clicked.connect(lambda: self.guard(finish))
-        close = QPushButton(trs('返回编辑'), dialog)
+        close = QPushButton(tr('BACK_TO_EDITING'), dialog)
         close.clicked.connect(dialog.reject)
         for button in (save, export, close):
             row.addWidget(button)
@@ -416,20 +417,20 @@ class Window(QMainWindow):
         from .ship_workflow import export_ship_project
         from .vehicle_setup import filename_stem_from_display
         if output_dir is None:
-            parent = QFileDialog.getExistingDirectory(self, trs('选择船舶设计包输出父目录'), str(ROOT))
+            parent = QFileDialog.getExistingDirectory(self, tr('CHOOSE_THE_PARENT_DIRECTORY_FOR_THE_SHIP_DESIGN_PACKAGE_OUTP'), str(ROOT))
             if not parent:
                 return False
             name = self.scene.settings.get('vehicle', {}).get('display_name', 'Ship')
             output_dir = Path(parent) / (filename_stem_from_display(name) + '_ship_' + datetime.now().strftime('%Y%m%d_%H%M%S_%f'))
         result = export_ship_project(self.scene, output_dir)
         self.log.appendPlainText('Ship design package exported: ' + str(result))
-        QMessageBox.information(self, trs('船舶设计包已导出'), str(result) + '\nContains the project, sailing config and check report.')
+        QMessageBox.information(self, tr('SHIP_DESIGN_PACKAGE_EXPORTED_2'), str(result) + '\nContains the project, sailing config and check report.')
         return result
 
     def start_ship_external(self, path=None, display=None):
         from .ship_workflow import import_ship_model
         if path is None:
-            path, _ = QFileDialog.getOpenFileName(self, trs('导入船舶外部模型'), str(ROOT / 'Model reference'), 'Model (*.obj *.zip)')
+            path, _ = QFileDialog.getOpenFileName(self, tr('IMPORT_SHIP_EXTERNAL_MODEL'), str(ROOT / 'Model reference'), 'Model (*.obj *.zip)')
             if not path:
                 return False
         if display is None:
@@ -518,7 +519,7 @@ class Window(QMainWindow):
     def start_fixed_wing_external(self, path=None, display=None):
         from .fixed_wing import import_fixed_wing_model
         if path is None:
-            path, _ = QFileDialog.getOpenFileName(self, trs('导入固定翼外部模型'),
+            path, _ = QFileDialog.getOpenFileName(self, tr('IMPORT_FIXED_WING_EXTERNAL_MODEL'),
                 str(ROOT / 'Model reference'), 'Model (*.obj *.zip)')
             if not path:
                 return False
@@ -544,7 +545,7 @@ class Window(QMainWindow):
         display, ok = QInputDialog.getText(self, 'Helicopter identity', 'Helicopter name', text='New helicopter')
         if not ok or not display.strip():
             return False
-        path, _ = QFileDialog.getOpenFileName(self, trs('导入直升机外部模型'), '', 'Model (*.obj *.zip)')
+        path, _ = QFileDialog.getOpenFileName(self, tr('IMPORT_HELICOPTER_EXTERNAL_MODEL'), '', 'Model (*.obj *.zip)')
         if not path:
             return False
         values = default_vehicle_settings(display.strip())
@@ -574,7 +575,7 @@ class Window(QMainWindow):
         except Exception as e:
             detail=traceback.format_exc();self.log.appendPlainText(detail)
             print(detail,file=sys.stderr,flush=True)
-            QMessageBox.critical(self,trs('操作未完成'),str(e))
+            QMessageBox.critical(self,tr('OPERATION_FAILED'),str(e))
     def build_menus(self):
         f=self.menuBar().addMenu('File')
         self.save_actions = []
@@ -630,8 +631,8 @@ class Window(QMainWindow):
         bar=self.addToolBar('Legacy editing tools');bar.setMovable(False);self.legacy_toolbar=bar
         for text,fn in [('Import',self.import_file),('Group',self.group),('Empty',self.empty),('Add pivot',self.show_add_menu),('Set pivot',self.set_rotation_pivot),('Set parent',self.parent_to_active),('Hangar',lambda:self.mode('hangar')),('Battle',lambda:self.mode('battle')),('Focus',self.viewport.frame_all),('Save',self.save)]:
             a=QAction(text,self);a.triggered.connect(lambda checked=False,f=fn:self.guard(f));bar.addAction(a)
-        bar.addSeparator();self.workflow_label=QLabel(trs('  外观装配 → 装甲设计 → 检查与导出  '));bar.addWidget(self.workflow_label)
-        self.workflow_next=QPushButton(trs('下一步：设计外观 →'));self.workflow_next.setObjectName('workflow_next_button');self.workflow_next.clicked.connect(lambda:self.guard(self.next_design_step));bar.addWidget(self.workflow_next)
+        bar.addSeparator();self.workflow_label=QLabel(tr('APPEARANCE_ASSEMBLY_ARMOR_DESIGN_REVIEW_EXPORT'));bar.addWidget(self.workflow_label)
+        self.workflow_next=QPushButton(tr('NEXT_DESIGN_PRESENTATION_2'));self.workflow_next.setObjectName('workflow_next_button');self.workflow_next.clicked.connect(lambda:self.guard(self.next_design_step));bar.addWidget(self.workflow_next)
     def next_design_step(self):
         if not self.scene.nodes:raise ValueError('Import and assemble the tank appearance first.')
         from .design_workflow import run_armor_stage,run_review_stage
@@ -643,7 +644,7 @@ class Window(QMainWindow):
         from .game_render_view import GameRenderDialog
         root=self.client_root.text().strip()
         if not root:
-            QMessageBox.information(self,trs('选择 WoT 客户端目录'),trs('Please select the WoT client directory on the "Vehicle" page first.'))
+            QMessageBox.information(self,tr('SELECT_WOT_CLIENT_DIRECTORY'),tr('PLEASE_SELECT_THE_WOT_CLIENT_DIRECTORY_ON_THE_VEHICLE_PAGE_F'))
             return None
         return GameRenderDialog(self,client_root=root,mode=mode).exec()
     def update_battle_mount_state(self):
@@ -671,7 +672,7 @@ class Window(QMainWindow):
         if self.battle_follow.isChecked():
             self.scene.settings.pop('battle_mount',None)
             self.mark_dirty()
-            self.log.appendPlainText(trs('战斗坐标：跟随车库（默认）；战斗与车库使用相同挂点。'))
+            self.log.appendPlainText(tr('BATTLE_COORDINATES_FOLLOW_HANGAR_DEFAULT_BATTLE_AND_HANGAR_U_2'))
             return None
         payload={'separate':True}
         for key,spins in self.battle_spins.items():
@@ -733,7 +734,7 @@ class Window(QMainWindow):
     def build_properties(self):
         f=self.page('Transform');self.name=QLineEdit();f.addRow('Name',self.name)
         self.role=QComboBox();self.role.addItems(ROLES);f.addRow('Type',self.role)
-        self.visible=QCheckBox(trs('可见'));self.visible.setChecked(True);f.addRow(self.visible)
+        self.visible=QCheckBox(tr('VISIBLE_2'));self.visible.setChecked(True);f.addRow(self.visible)
         self.transforms={}
         for field,label in [('position','Position m'),('rotation','Rotation °'),('scale','Scale')]:
             sp=[]
@@ -741,9 +742,9 @@ class Window(QMainWindow):
                 s=self.spin(value=1 if field=='scale' else 0);s.setDecimals(4);s.setMinimumWidth(80)
                 f.addRow(f'{label} {axis}',s);sp.append(s)
             self.transforms[field]=sp
-        b=QPushButton(trs('应用对象属性'));b.clicked.connect(lambda:self.guard(self.apply));f.addRow(b)
-        f.addRow(QLabel(trs('战斗坐标（车库修改后战斗不变：战斗读取部件视觉中的挂点）')))
-        self.battle_follow=QCheckBox(trs('战斗坐标与车库一致（默认）'));self.battle_follow.setChecked(True)
+        b=QPushButton(tr('APPLY_OBJECT_PROPERTIES'));b.clicked.connect(lambda:self.guard(self.apply));f.addRow(b)
+        f.addRow(QLabel(tr('BATTLE_COORDINATES_UNCHANGED_FOR_BATTLE_BECAUSE_THE_HANGAR_W_2')))
+        self.battle_follow=QCheckBox(tr('BATTLE_COORDINATES_MATCH_THE_HANGAR_DEFAULT'));self.battle_follow.setChecked(True)
         f.addRow(self.battle_follow)
         self.battle_spins={'turret_joint':[],'gun_joint':[]}
         for key,label in [('turret_joint','Battle turret'),('gun_joint','Battle gun')]:
@@ -752,17 +753,17 @@ class Window(QMainWindow):
                 s=self.spin();s.setDecimals(6);s.setMinimumWidth(72);layout.addWidget(s);self.battle_spins[key].append(s)
             f.addRow(label+' X/Y/Z',row)
         row=QWidget();layout=QHBoxLayout(row);layout.setContentsMargins(0,0,0,0)
-        read=QPushButton(trs('读取当前战斗值'));read.clicked.connect(lambda:self.guard(self.read_battle_mount));layout.addWidget(read)
-        save=QPushButton(trs('保存战斗坐标'));save.clicked.connect(lambda:self.guard(self.save_battle_mount));layout.addWidget(save)
+        read=QPushButton(tr('READ_CURRENT_BATTLE_VALUES'));read.clicked.connect(lambda:self.guard(self.read_battle_mount));layout.addWidget(read)
+        save=QPushButton(tr('SAVE_BATTLE_COORDINATES'));save.clicked.connect(lambda:self.guard(self.save_battle_mount));layout.addWidget(save)
         f.addRow(row)
         self.battle_follow.stateChanged.connect(lambda _s:self.update_battle_mount_state())
-        self.battle_note=QLabel(trs('默认跟随车库：炮塔/火炮战斗位置取导出后车库挂点。取消勾选可单独设置。'))
+        self.battle_note=QLabel(tr('FOLLOW_HANGAR_BY_DEFAULT_TURRET_GUN_BATTLE_POSITIONS_ARE_TAK_3'))
         self.battle_note.setWordWrap(True);f.addRow(self.battle_note)
         self.update_battle_mount_state()
-        self.world_label=QLabel(trs('选择对象后显示世界坐标'));self.world_label.setWordWrap(True);f.addRow(self.world_label)
-        self.pivot_info=QLabel(trs('转轴：Shift+A 添加；先选模型，最后选空物体。'));self.pivot_info.setWordWrap(True);f.addRow(self.pivot_info)
-        b=QPushButton(trs('设置转轴（最后选中的空物体）'));b.clicked.connect(lambda:self.guard(self.set_rotation_pivot));f.addRow(b)
-        f.addRow(QLabel(trs('局部坐标相对于父级；转轴编辑使用单独的菜单操作。')))
+        self.world_label=QLabel(tr('SHOW_WORLD_COORDINATES_AFTER_SELECTING_AN_OBJECT'));self.world_label.setWordWrap(True);f.addRow(self.world_label)
+        self.pivot_info=QLabel(tr('PIVOT_SHIFT_A_TO_ADD_SELECT_THE_MODEL_FIRST_THE_EMPTY_LAST_2'));self.pivot_info.setWordWrap(True);f.addRow(self.pivot_info)
+        b=QPushButton(tr('SET_PIVOT_LAST_SELECTED_EMPTY'));b.clicked.connect(lambda:self.guard(self.set_rotation_pivot));f.addRow(b)
+        f.addRow(QLabel(tr('LOCAL_COORDINATES_ARE_RELATIVE_TO_THE_PARENT_PIVOT_EDITING_U_2')))
         f=self.page('Weapons');self.weapon={}
         for key,label,default in [('yaw_min','Yaw min °',-180),('yaw_max','Yaw max °',180),
                                   ('pitch_min','Depression ° (downward, positive)',10),('pitch_max','Elevation ° (upward, positive)',20),
@@ -773,7 +774,7 @@ class Window(QMainWindow):
         f.addRow('XML written value',self.pitch_write_label)
         self.weapon['pitch_min'].valueChanged.connect(self.update_pitch_write_label)
         self.weapon['pitch_max'].valueChanged.connect(self.update_pitch_write_label)
-        note=QLabel(trs('俯角/仰角填正值；写入时按 WoT “向下为正”约定取负：minPitch = −仰角，maxPitch = −俯角。\n写入车辆 XML 的 guns 块；guns.xml 中的共享值被车辆值覆盖。'))
+        note=QLabel(tr('FILL_DEPRESSION_ELEVATION_AS_POSITIVE_ON_WRITE_THEY_ARE_NEGA_2'))
         note.setWordWrap(True);f.addRow(note)
         self.update_pitch_write_label()
         self.control=QComboBox();self.control.addItems(['main','independent','follow','fixed','ai']);f.addRow('Control mode',self.control)
@@ -782,58 +783,58 @@ class Window(QMainWindow):
         f.addRow('Preview yaw °',self.yaw_preview);f.addRow('Preview pitch °',self.pitch_preview)
         self.recoil_preview=self.spin(0,1,0);f.addRow('Recoil preview 0-1',self.recoil_preview)
         self.yaw_preview.valueChanged.connect(self.update_weapon_preview);self.pitch_preview.valueChanged.connect(self.update_weapon_preview);self.recoil_preview.valueChanged.connect(self.update_weapon_preview)
-        b=QPushButton(trs('重置全部武器预览'));b.clicked.connect(self.reset_weapon_preview);f.addRow(b)
-        b=QPushButton(trs('检查整车武器装配'));b.clicked.connect(lambda:self.guard(self.check_weapon_rig));f.addRow(b)
-        b=QPushButton(trs('导出武器装配配置 JSON'));b.clicked.connect(lambda:self.guard(self.export_weapon_rig));f.addRow(b)
-        b=QPushButton(trs('保存武器配置'));b.clicked.connect(lambda:self.guard(self.save_weapon));f.addRow(b)
-        b=QPushButton(trs('检查成品俯仰（回读 wotmod）'));b.setObjectName('check_mod_pitch_button');b.clicked.connect(lambda:self.guard(self.check_mod_pitch));f.addRow(b)
-        note=QLabel(trs('动画预览用于绑定检查；独立吊舱火炮运行脚本仍需对应的导出适配。'));note.setWordWrap(True);f.addRow(note)
+        b=QPushButton(tr('RESET_ALL_WEAPON_PREVIEWS_2'));b.clicked.connect(self.reset_weapon_preview);f.addRow(b)
+        b=QPushButton(tr('CHECK_FULL_VEHICLE_WEAPON_ASSEMBLY_2'));b.clicked.connect(lambda:self.guard(self.check_weapon_rig));f.addRow(b)
+        b=QPushButton(tr('EXPORT_WEAPON_ASSEMBLY_CONFIG_JSON'));b.clicked.connect(lambda:self.guard(self.export_weapon_rig));f.addRow(b)
+        b=QPushButton(tr('SAVE_WEAPON_CONFIG'));b.clicked.connect(lambda:self.guard(self.save_weapon));f.addRow(b)
+        b=QPushButton(tr('CHECK_FINISHED_PITCH_READ_WOTMOD_BACK_2'));b.setObjectName('check_mod_pitch_button');b.clicked.connect(lambda:self.guard(self.check_mod_pitch));f.addRow(b)
+        note=QLabel(tr('THE_ANIMATION_PREVIEW_IS_FOR_BINDING_CHECKS_INDEPENDENT_UNDE_2'));note.setWordWrap(True);f.addRow(note)
         f=self.page('Tracks')
         from .chassis_settings import ChassisSettingsWidget
         self.chassis_settings=ChassisSettingsWidget(self)
         self.chassis_settings.apply_requested.connect(lambda:self.guard(self.apply_chassis_settings))
         f.addRow(self.chassis_settings)
         self.gui_preset_status=QLabel();self.gui_preset_status.setWordWrap(True);self.gui_preset_status.setObjectName('gui_preset_status');f.addRow(self.gui_preset_status)
-        preset_button=QPushButton(trs('应用已验收预设（保留手动设置）'));preset_button.setObjectName('apply_validated_gui_preset');preset_button.clicked.connect(lambda:self.guard(self.apply_validated_gui_preset));f.addRow(preset_button)
+        preset_button=QPushButton(tr('APPLY_VERIFIED_PRESET_KEEP_MANUAL_SETTINGS_2'));preset_button.setObjectName('apply_validated_gui_preset');preset_button.clicked.connect(lambda:self.guard(self.apply_validated_gui_preset));f.addRow(preset_button)
         self.track_mode=QComboBox();self.track_mode.addItems(['static','uv_scroll','physical']);f.addRow('Track mode',self.track_mode)
         self.track_speed=self.spin(value=1);f.addRow('UV scroll speed',self.track_speed)
         self.wheel_radius=self.spin(.001,100,.4);f.addRow('Wheel radius m',self.wheel_radius)
-        self.track_reverse=QCheckBox(trs('反转'));f.addRow(self.track_reverse)
-        b=QPushButton(trs('保存履带配置'));b.clicked.connect(lambda:self.guard(self.save_track));f.addRow(b)
-        b=QPushButton(trs('转换履带纹理（99A 通道）'));b.clicked.connect(lambda:self.guard(self.convert_track));f.addRow(b)
-        b=QPushButton(trs('应用履带材质名'));b.clicked.connect(lambda:self.guard(self.apply_track_names));f.addRow(b)
-        note=QLabel(trs('通道按已验收的 99A/UML 结论：ANM R=遮罩，G=255−源法线 G，B=0，A=源法线 R；此 Y 翻转遵循 WT 源约定。AO 写 G，GMM R=高光/G=金属度。输出带完整 mipmap 的 DXT5。'));note.setWordWrap(True);f.addRow(note)
+        self.track_reverse=QCheckBox(tr('REVERSE_3'));f.addRow(self.track_reverse)
+        b=QPushButton(tr('SAVE_TRACK_CONFIG'));b.clicked.connect(lambda:self.guard(self.save_track));f.addRow(b)
+        b=QPushButton(tr('CONVERT_TRACK_TEXTURE_99A_CHANNELS_2'));b.clicked.connect(lambda:self.guard(self.convert_track));f.addRow(b)
+        b=QPushButton(tr('APPLY_TRACK_MATERIAL_NAME'));b.clicked.connect(lambda:self.guard(self.apply_track_names));f.addRow(b)
+        note=QLabel(tr('CHANNELS_PER_THE_VERIFIED_99A_UML_FINDINGS_ANM_R_MASK_G_255_2'));note.setWordWrap(True);f.addRow(note)
         f=self.page('Materials');self.texture=QLineEdit();f.addRow('AM / Diffuse',self.texture)
-        b=QPushButton(trs('选择 AM 纹理'));b.clicked.connect(self.choose_texture);f.addRow(b)
+        b=QPushButton(tr('CHOOSE_AM_TEXTURE_2'));b.clicked.connect(self.choose_texture);f.addRow(b)
         self.material_maps={}
         for slot,label in [('normal','Normal ANM / RGB'),('gmm','GMM (R=specular/G=metallic/B=paint)'),('ao','AO'),('detail','Detail map (optional)')]:
-            row=QWidget();layout=QHBoxLayout(row);layout.setContentsMargins(0,0,0,0);entry=QLineEdit();button=QPushButton(trs('选择'));layout.addWidget(entry);layout.addWidget(button)
+            row=QWidget();layout=QHBoxLayout(row);layout.setContentsMargins(0,0,0,0);entry=QLineEdit();button=QPushButton(tr('CHOOSE'));layout.addWidget(entry);layout.addWidget(button)
             button.clicked.connect(lambda checked=False,e=entry:self.choose_map(e));self.material_maps[slot]=entry;f.addRow(label,row)
         self.normal_encoding=QComboBox();self.normal_encoding.addItems(['rgb','ga','anm']);f.addRow('Normal input: RGB / legacy GA / 99A ANM',self.normal_encoding)
-        self.normal_flip=QCheckBox(trs('翻转法线 Y 通道'));f.addRow(self.normal_flip)
+        self.normal_flip=QCheckBox(tr('FLIP_NORMAL_Y_CHANNEL_2'));f.addRow(self.normal_flip)
         self.ao_channel=QComboBox();self.ao_channel.addItems(['R','G']);f.addRow('AO source channel',self.ao_channel)
         self.roughness=self.spin(0,1,.55);self.metallic=self.spin(0,1,0);f.addRow('Roughness (when no GMM)',self.roughness);f.addRow('Metallic (when no GMM)',self.metallic)
-        self.alpha_test=QCheckBox(trs('启用 alpha 截断'));f.addRow(self.alpha_test)
+        self.alpha_test=QCheckBox(tr('ENABLE_ALPHA_CLIP_2'));f.addRow(self.alpha_test)
         self.alpha=self.spin(0,1,.1);f.addRow('Clip threshold',self.alpha)
-        b=QPushButton(trs('应用所选对象材质'));b.clicked.connect(lambda:self.guard(self.save_material));f.addRow(b)
-        b=QPushButton(trs('检查纹理通道'));b.clicked.connect(lambda:self.guard(self.inspect_material));f.addRow(b)
-        b=QPushButton(trs('转换 GA/AO 并导出 DDS'));b.clicked.connect(lambda:self.guard(self.convert_material));f.addRow(b)
+        b=QPushButton(tr('APPLY_SELECTED_OBJECT_MATERIAL'));b.clicked.connect(lambda:self.guard(self.save_material));f.addRow(b)
+        b=QPushButton(tr('CHECK_TEXTURE_CHANNELS_2'));b.clicked.connect(lambda:self.guard(self.inspect_material));f.addRow(b)
+        b=QPushButton(tr('CONVERT_GA_AO_AND_EXPORT_DDS_2'));b.clicked.connect(lambda:self.guard(self.convert_material));f.addRow(b)
         self.diagnostic=QComboBox();self.diagnostic.addItems(['Full material','Normal direction','Roughness','AO']);self.diagnostic.currentIndexChanged.connect(self.material_diagnostic);f.addRow('Diagnostic view',self.diagnostic)
-        note=QLabel(trs('ANM：A=X，G=Y；仅在勾选时按源约定翻转 Y。GMM：R=高光，G=金属度；无贴图时高光=1−粗糙度。输出带完整 mipmap 的 DXT1/5；BRDF 预览为近似。'));note.setWordWrap(True);f.addRow(note)
+        note=QLabel(tr('ANM_A_X_G_Y_FLIP_Y_ONLY_WHEN_CHECKED_PER_THE_SOURCE_CONVENTI_2'));note.setWordWrap(True);f.addRow(note)
         f=self.page('Collision');self.armor=self.spin(0,10000,100);f.addRow('Armor thickness mm',self.armor)
         self.zone=QLineEdit('armor_1');f.addRow('Armor region',self.zone)
-        b=QPushButton(trs('导入装甲 OBJ'));b.clicked.connect(lambda:self.guard(lambda:self.import_file(collision=True)));f.addRow(b)
-        b=QPushButton(trs('保存装甲标注'));b.clicked.connect(lambda:self.guard(self.save_armor));f.addRow(b)
-        b=QPushButton(trs('OBJ→Havok 状态'));b.clicked.connect(self.havok_status);f.addRow(b)
-        b=QPushButton(trs('绑定完整三分支物理输入'));b.setObjectName('bind_collision_geometry_recipe');b.clicked.connect(lambda:self.guard(self.bind_collision_geometry_recipe));f.addRow(b)
-        b=QPushButton(trs('导出碰撞补丁（合并进已有车辆包）'));b.setObjectName('export_complete_collision_package');b.clicked.connect(lambda:self.guard(self.export_collision_havok));f.addRow(b)
-        b=QPushButton(trs('检查 Havok（只读）'));b.clicked.connect(lambda:self.guard(self.inspect_havok));f.addRow(b)
-        note=QLabel(trs('完整碰撞构建：绑定四组件物理输入 → 共同重建碰撞/物理/触发器 → 清理并回读根图 → 合并进已有车辆单包。几何变化后重建输入；逐面保留厚度与模块语义。只读按钮单独检查容器结构。'));note.setWordWrap(True);f.addRow(note)
+        b=QPushButton(tr('IMPORT_ARMOR_OBJ'));b.clicked.connect(lambda:self.guard(lambda:self.import_file(collision=True)));f.addRow(b)
+        b=QPushButton(tr('SAVE_ARMOR_ANNOTATION'));b.clicked.connect(lambda:self.guard(self.save_armor));f.addRow(b)
+        b=QPushButton(tr('OBJ_HAVOK_STATUS'));b.clicked.connect(self.havok_status);f.addRow(b)
+        b=QPushButton(tr('BIND_COMPLETE_THREE_BRANCH_PHYSICS_INPUT'));b.setObjectName('bind_collision_geometry_recipe');b.clicked.connect(lambda:self.guard(self.bind_collision_geometry_recipe));f.addRow(b)
+        b=QPushButton(tr('EXPORT_COLLISION_PATCH_MERGE_INTO_EXISTING_VEHICLE_PACKAGE_2'));b.setObjectName('export_complete_collision_package');b.clicked.connect(lambda:self.guard(self.export_collision_havok));f.addRow(b)
+        b=QPushButton(tr('CHECK_HAVOK_READ_ONLY_2'));b.clicked.connect(lambda:self.guard(self.inspect_havok));f.addRow(b)
+        note=QLabel(tr('COMPLETE_COLLISION_BUILD_BIND_THE_FOUR_COMPONENT_PHYSICS_INP_2'));note.setWordWrap(True);f.addRow(note)
     def build_vehicle(self):
         f=self.page('Vehicle');self.vehicle={}
         self.client_root=QLineEdit('')
         f.addRow('WoT client directory',self.client_root)
-        b=QPushButton(trs('选择客户端目录'));b.clicked.connect(self.choose_client);f.addRow(b)
+        b=QPushButton(tr('SELECT_CLIENT_DIRECTORY'));b.clicked.connect(self.choose_client);f.addRow(b)
         self.client_version=QLineEdit('2.3.1.2');f.addRow('Client version',self.client_version)
         saved_root,saved_version=load_client_settings()
         if saved_root:self.client_root.setText(saved_root)
@@ -845,32 +846,32 @@ class Window(QMainWindow):
         self.client_version.editingFinished.connect(self.refresh_client_inventory)
         self.client_version.editingFinished.connect(lambda:self.guard(self.remember_client_settings))
         self.client_version.editingFinished.connect(lambda:self.guard(self.ensure_prerequisites))
-        self.compatibility_inventory_label=QLabel(trs('模组目录：等待扫描'));self.compatibility_inventory_label.setWordWrap(True);self.compatibility_inventory_label.setObjectName('compatibility_inventory_status');f.addRow('Compatibility scan',self.compatibility_inventory_label)
+        self.compatibility_inventory_label=QLabel(tr('MOD_DIRECTORY_WAITING_TO_SCAN'));self.compatibility_inventory_label.setWordWrap(True);self.compatibility_inventory_label.setObjectName('compatibility_inventory_status');f.addRow('Compatibility scan',self.compatibility_inventory_label)
         from .vehicle_setup import make_vehicle_fields,FIELD_LABELS
         self.vehicle=make_vehicle_fields()
-        for key,label in FIELD_LABELS.items():f.addRow(trs(label),self.vehicle[key])
-        b=QPushButton(trs('保存车辆参数'));b.clicked.connect(lambda:self.guard(self.save_vehicle));f.addRow(b)
+        for key,label in FIELD_LABELS.items():f.addRow(tr(label),self.vehicle[key])
+        b=QPushButton(tr('SAVE_VEHICLE_PARAMETERS'));b.clicked.connect(lambda:self.guard(self.save_vehicle));f.addRow(b)
         self.host_vehicle=QComboBox();self.host_vehicle.setEditable(True);f.addRow('Base physics template (read-only)',self.host_vehicle)
-        b=QPushButton(trs('管理已装模组：拆分组合 / 卸载车包'));b.setObjectName('manage_installed_mods_button');b.clicked.connect(lambda:self.guard(self.manage_installed_mods));f.addRow(b)
-        b=QPushButton(trs('检查并自动安装前置模组'));b.setObjectName('install_prerequisites_button');b.clicked.connect(lambda:self.guard(self.install_prerequisites));f.addRow(b)
-        b=QPushButton(trs('检查已装模组：ID / 包路径冲突'));b.setObjectName('installed_id_inventory_button');b.clicked.connect(lambda:self.guard(self.show_id_inventory));f.addRow(b)
-        b=QPushButton(trs('加载此国家车辆目录'));b.clicked.connect(lambda:self.guard(self.load_catalog));f.addRow(b)
+        b=QPushButton(tr('MANAGE_INSTALLED_MODS_SPLIT_COMBINATION_UNLOAD_VEHICLE_PACKA_4'));b.setObjectName('manage_installed_mods_button');b.clicked.connect(lambda:self.guard(self.manage_installed_mods));f.addRow(b)
+        b=QPushButton(tr('CHECK_AND_AUTO_INSTALL_PREREQUISITE_MODS'));b.setObjectName('install_prerequisites_button');b.clicked.connect(lambda:self.guard(self.install_prerequisites));f.addRow(b)
+        b=QPushButton(tr('CHECK_INSTALLED_MODS_ID_PACKAGE_PATH_CONFLICTS'));b.setObjectName('installed_id_inventory_button');b.clicked.connect(lambda:self.guard(self.show_id_inventory));f.addRow(b)
+        b=QPushButton(tr('LOAD_THIS_NATION_VEHICLE_DIRECTORY'));b.clicked.connect(lambda:self.guard(self.load_catalog));f.addRow(b)
         self.export_normal_rule=QComboBox();self.export_normal_rule.setObjectName('export_normal_rule')
-        self.export_normal_rule.addItem(trs('WoT 光照转换：反转 N，保留 T/B（已实测）'),-1)
-        self.export_normal_rule.addItem(trs('兼容旧工程：保持源 N'),1)
+        self.export_normal_rule.addItem(tr('WOT_LIGHTING_CONVERSION_FLIP_N_KEEP_T_B_VERIFIED_2'),-1)
+        self.export_normal_rule.addItem(tr('BACKWARD_COMPATIBLE_PROJECT_KEEP_SOURCE_N_2'),1)
         self.export_normal_rule.currentIndexChanged.connect(self.save_export_normal_rule)
         f.addRow('Export normal rule',self.export_normal_rule)
         self.gun_export_normal_rule=QComboBox();self.gun_export_normal_rule.setObjectName('gun_export_normal_rule')
         for label,sign in [('Default: flip gun vertex normals',0),('Keep gun vertex normals',1)]:
             self.gun_export_normal_rule.addItem(label,sign)
-        self.gun_export_normal_rule.setToolTip(trs('仅用于重建的火炮模型；调整顶点 N，保留贴图、切线、索引与碰撞。'))
+        self.gun_export_normal_rule.setToolTip(tr('GUN_MODEL_FOR_RECONSTRUCTION_ONLY_ADJUST_VERTEX_N_KEEP_TEXTU'))
         self.gun_export_normal_rule.currentIndexChanged.connect(self.save_gun_export_normal_rule)
         f.addRow('Gun lighting correction',self.gun_export_normal_rule)
-        note=QLabel(trs('新工程默认采用已验收的 OBJ 法线转换；仅改变导出顶点 N，位置、UV、T/B、索引和贴图不变。部件库导入的原生网格保留游戏法线，避免重复反转。已有工程按保存设置加载，未记录规则的旧工程使用验收默认。'));note.setWordWrap(True);f.addRow(note)
-        b=QPushButton(trs('检查四组件'));b.clicked.connect(lambda:self.guard(self.check_component_plan));f.addRow(b)
-        b=QPushButton(trs('加载诊断：骨骼 / 材质 / 几何'));b.setObjectName('load_diagnostics_button');b.clicked.connect(lambda:self.guard(self.show_load_diagnostics));f.addRow(b)
-        b=QPushButton(trs('导出单个 .wotmod（TAP 兼容）'));b.clicked.connect(lambda:self.guard(self.export_tap));f.addRow(b)
-        note=QLabel(trs('导出位置只生成一个 .wotmod，不含工坊程序、脚本片段、安装器或构建目录。构建与诊断保留在内部缓存。若客户端或本地库检测到 TAP，则进行兼容性检查与必要整合；若两者都没有 TAP，则按普通包导出。已有 TAP 运行模块按来源与哈希原样保留，不生成新脚本。特殊武器或多炮塔仍需其额外脚本机制的运行适配。新车辆使用独立名称与注册 ID；隐藏的秘密注册使用已有 nosecrettanks 与 offline_limiter_remover 前置。'));note.setWordWrap(True);f.addRow(note)
+        note=QLabel(tr('NEW_PROJECTS_USE_THE_ACCEPTED_OBJ_NORMAL_CONVERSION_BY_DEFAU'));note.setWordWrap(True);f.addRow(note)
+        b=QPushButton(tr('CHECK_FOUR_COMPONENTS'));b.clicked.connect(lambda:self.guard(self.check_component_plan));f.addRow(b)
+        b=QPushButton(tr('LOAD_DIAGNOSTICS_SKELETON_MATERIAL_GEOMETRY_2'));b.setObjectName('load_diagnostics_button');b.clicked.connect(lambda:self.guard(self.show_load_diagnostics));f.addRow(b)
+        b=QPushButton(tr('EXPORT_A_SINGLE_WOTMOD_TAP_COMPATIBLE'));b.clicked.connect(lambda:self.guard(self.export_tap));f.addRow(b)
+        note=QLabel(tr('THE_EXPORT_LOCATION_GENERATES_ONLY_ONE_WOTMOD_WITHOUT_WORKSH_2'));note.setWordWrap(True);f.addRow(note)
         for entry in self.vehicle.values():
             signal=entry.currentIndexChanged if isinstance(entry,QComboBox) else entry.valueChanged if isinstance(entry,QSpinBox) else entry.textEdited
             signal.connect(lambda *args:self.mark_dirty() if not self.loading else None)
@@ -1030,7 +1031,7 @@ class Window(QMainWindow):
         self.scene.nodes = candidate.nodes
         self.scene.settings = candidate.settings
         self.refresh()
-        self.log.appendPlainText(trs('镜像已应用；支持撤销。'))
+        self.log.appendPlainText(tr('MIRROR_APPLIED_SUPPORTS_UNDO'))
 
     def parent_to(self,parent_uid):
         ids=[uid for uid in self.selected_ids() if uid!=parent_uid]
@@ -1039,7 +1040,7 @@ class Window(QMainWindow):
         if any(self.is_ancestor(uid,parent_uid) for uid in ids):raise ValueError('Cannot parent an object under its own child.')
         self.snapshot()
         for uid in ids:self.scene.reparent(uid,parent_uid,True)
-        self.refresh();self.log.appendPlainText(trs('{0} 个对象 → 父级 {1}（保持世界位置）').format(len(ids), parent.name.split(" [")[0]))
+        self.refresh();self.log.appendPlainText(tr('0_OBJECTS_PARENT_1_KEEP_WORLD_POSITION').format(len(ids), parent.name.split(" [")[0]))
 
     def is_ancestor(self,ancestor_uid,uid):
         parent=self.scene.nodes[uid].parent
@@ -1080,10 +1081,10 @@ class Window(QMainWindow):
     def begin_keyboard_transform(self,mode):
         if self.transform_session is not None:return
         if self.weapon_poses and any(any(v for v in pose.values()) for pose in self.weapon_poses.values()):
-            self.statusBar().showMessage(trs('请先重置武器预览，再变换对象。'));return
+            self.statusBar().showMessage(tr('RESET_THE_WEAPON_PREVIEW_FIRST_THEN_TRANSFORM_THE_OBJECT_2'));return
         ids=self.selected_ids()
         if not ids:
-            self.statusBar().showMessage(trs('请先选择对象，然后按 G 或 R。'));return
+            self.statusBar().showMessage(tr('SELECT_AN_OBJECT_FIRST_THEN_PRESS_G_OR_R_2'));return
         roots=[]
         for uid in ids:
             parent=self.scene.nodes[uid].parent
@@ -1119,7 +1120,7 @@ class Window(QMainWindow):
         self.selection()
         axis=payload['axis'];label='View plane' if axis is None else ('Local ' if payload.get('space')=='local' else 'World ')+'XYZ'[axis]
         value=payload['text'] or (f"{payload['degrees']:.2f}°" if payload['mode']=='R' else f"{np.linalg.norm(payload['translation']):.4f} m")
-        self.statusBar().showMessage(trs('{0} {1}  {2} ｜ X/Y/Z 锁轴，旋转时再按同轴切换世界/本地，数值输入，左键/Enter 确认，右键/Esc 取消').format(payload['mode'], label, value))
+        self.statusBar().showMessage(tr('0_1_2_LOCK_X_Y_Z_AXIS_WHILE_ROTATING_PRESS_THE_SAME_AXIS_AGA').format(payload['mode'], label, value))
 
     def finish_keyboard_transform(self,confirm):
         state=self.transform_session
@@ -1163,7 +1164,7 @@ class Window(QMainWindow):
         pitch_min,pitch_max=self.pitch_values()
         wot_min,wot_max=to_wot((pitch_min,pitch_max))
         self.pitch_write_label.setText(
-            trs('minPitch = {0:g}（仰角 {1:g}°）   maxPitch = {2:g}（俯角 {3:g}°）').format(wot_min, pitch_max, wot_max, -pitch_min))
+            tr('MINPITCH_0_G_ELEVATION_1_G_MAXPITCH_2_G_DEPRESSION_3_G').format(wot_min, pitch_max, wot_max, -pitch_min))
 
     def update_weapon_preview(self,*args):
         if self.loading:return
@@ -1183,13 +1184,13 @@ class Window(QMainWindow):
         report=inspect_rig(self.scene)
         self.log.appendPlainText(json.dumps(report,ensure_ascii=False,indent=2))
         if report['errors']:raise ValueError('\n'.join(report['errors']))
-        QMessageBox.information(self,trs('装配检查通过'),trs('{0} 个偏航组件，{1} 个炮耳组件。\n父子级、炮口及参数检查通过；运行适配尚未完成。').format(len(report['turrets']), len(report['guns'])))
+        QMessageBox.information(self,tr('ASSEMBLY_CHECK_PASSED'),tr('0_YAW_COMPONENTS_1_GUN_COMPONENTS_PARENT_CHILD_MUZZLE_AND_PA').format(len(report['turrets']), len(report['guns'])))
 
     def export_weapon_rig(self):
         from .weapons import export_rig
-        path,_=QFileDialog.getSaveFileName(self,trs('导出武器装配配置'),'','Weapon config (*.json)')
+        path,_=QFileDialog.getSaveFileName(self,tr('EXPORT_WEAPON_ASSEMBLY_CONFIG'),'','Weapon config (*.json)')
         if path:
-            report=export_rig(self.scene,path);self.log.appendPlainText(trs('已导出 {0} 组武器装配配置；runtime_adapter=pending。').format(len(report['turrets'])))
+            report=export_rig(self.scene,path);self.log.appendPlainText(tr('EXPORTED_0_WEAPON_ASSEMBLY_CONFIGS_RUNTIME_ADAPTER_PENDING').format(len(report['turrets'])))
 
     def save_weapon(self):
         n=self.current();data={k:s.value() for k,s in self.weapon.items()}
@@ -1207,15 +1208,15 @@ class Window(QMainWindow):
             low,high=data['yaw_min'],data['yaw_max']
             limits.update(yaw_min=low,yaw_max=high,full_rotation=(low,high)==(-180,180))
         self.refresh_view();self.log.appendPlainText(
-            'Weapon config saved: '+n.name+trs('（俯角 {0}° / 仰角 {1}°）').format(-data['pitch_min'], data['pitch_max']))
+            'Weapon config saved: '+n.name+tr('DEPRESSION_0_ELEVATION_1').format(-data['pitch_min'], data['pitch_max']))
 
     def resolve_region_conflicts(self, conflicts):
         """One native armor block = one thickness. Ask once, then retry export."""
         from PySide6.QtWidgets import QComboBox, QDialogButtonBox
         dialog=QDialog(self);dialog.setObjectName('armor_region_conflict_dialog')
-        dialog.setWindowTitle(trs('原生装甲区域冲突'))
+        dialog.setWindowTitle(tr('NATIVE_ARMOR_REGION_CONFLICT'))
         outer=QVBoxLayout(dialog)
-        hint=QLabel(trs('原生一块装甲（armor 键）在 Havok 里只有一个受击体，只能有一个厚度与类别。\n下面每个冲突区域各选一个统一值，之后整块按该值导出。'))
+        hint=QLabel(tr('ONE_NATIVE_ARMOR_PIECE_ARMOR_KEY_HAS_ONLY_ONE_HIT_BODY_IN_HA_2'))
         hint.setWordWrap(True);outer.addWidget(hint)
         form=QFormLayout();boxes={}
         for conflict in conflicts:
@@ -1225,13 +1226,13 @@ class Window(QMainWindow):
                 box=QComboBox(dialog);box.setObjectName('armor_region_choice_'+row['armor_key'])
                 values=[r for r in conflict.as_dicts() if r['armor_key']==row['armor_key']]
                 for value in values:
-                    box.addItem(trs('{0:g} mm（{1}，{2} 面）').format(value['thickness'], value['category'], value['faces']),
+                    box.addItem(tr('0_G_MM_1_2_FACES').format(value['thickness'], value['category'], value['faces']),
 
                                 float(value['thickness']))
-                box.addItem(trs('最大值 {0:g} mm').format(max(v['thickness'] for v in values)),
+                box.addItem(tr('MAXIMUM_0_G_MM').format(max(v['thickness'] for v in values)),
 
                             max(v['thickness'] for v in values))
-                box.addItem(trs('最小值 {0:g} mm').format(min(v['thickness'] for v in values)),
+                box.addItem(tr('MINIMUM_0_G_MM').format(min(v['thickness'] for v in values)),
 
                             min(v['thickness'] for v in values))
                 boxes[key]=box
@@ -1252,12 +1253,12 @@ class Window(QMainWindow):
         uniform.update(chosen);self.scene.settings['armor_native_region_uniform']=uniform
         self.mark_dirty()
         for key,value in chosen.items():
-            self.log.appendPlainText(trs('原生装甲 {0} 统一为 {1:g} mm，重新导出。').format(key, value))
+            self.log.appendPlainText(tr('NATIVE_ARMOR_0_UNIFIED_TO_1_G_MM_RE_EXPORTED').format(key, value))
 
         return True
     def check_mod_pitch(self):
         from .pitch_limits import describe_mod_pitch
-        path,_=QFileDialog.getOpenFileName(self,trs('选择要检查的 wotmod'),'','Mod (*.wotmod)')
+        path,_=QFileDialog.getOpenFileName(self,tr('SELECT_THE_WOTMOD_TO_CHECK'),'','Mod (*.wotmod)')
         if not path:return
         report=describe_mod_pitch(path)
         for error in report['errors']:self.log.appendPlainText('Read failed: '+error['file']+' → '+error['error'])
@@ -1265,11 +1266,11 @@ class Window(QMainWindow):
             for gun in vehicle['guns']:
                 limits=gun['limits']
                 if limits is None:
-                    self.log.appendPlainText(trs('{0} | {1}：缺少成对的 minPitch/maxPitch').format(vehicle['file'], gun['gun']))
+                    self.log.appendPlainText(tr('0_1_MISSING_PAIRED_MINPITCH_MAXPITCH').format(vehicle['file'], gun['gun']))
 
                 else:
                     self.log.appendPlainText(
-                        trs('{0} | {1}：俯角 {2:g}° / 仰角 {3:g}°（XML minPitch {4:g} / maxPitch {5:g}，采样 {6}/{7}）').format(vehicle['file'], gun['gun'], -limits['min_pitch'], limits['max_pitch'], limits['wot_min_pitch'], limits['wot_max_pitch'], limits['min_samples'], limits['max_samples']))
+                        tr('0_1_DEPRESSION_2_G_ELEVATION_3_G_XML_MINPITCH_4_G_MAXPITCH_5').format(vehicle['file'], gun['gun'], -limits['min_pitch'], limits['max_pitch'], limits['wot_min_pitch'], limits['wot_max_pitch'], limits['min_samples'], limits['max_samples']))
 
         self.log.appendPlainText('Finished pitch read-back complete: %d vehicle definitions.' % len(report['vehicles']))
     def apply_track_names(self):
@@ -1283,11 +1284,11 @@ class Window(QMainWindow):
             path,_=QFileDialog.getOpenFileName(self,'Select %s texture'%label,'','Image (*.png *.jpg *.tga *.dds)')
             if not path:return
             picks[key]=path
-        base=QFileDialog.getExistingDirectory(self,trs('选择履带贴图输出父目录'))
+        base=QFileDialog.getExistingDirectory(self,tr('CHOOSE_THE_TRACK_TEXTURE_OUTPUT_PARENT_DIRECTORY'))
         if not base:return
         report=build_track_material(picks,Path(base)/('track_textures_'+self.vehicle['name'].text().strip()))
         self.log.appendPlainText(json.dumps(report,ensure_ascii=False,indent=2))
-        QMessageBox.information(self,trs('履带贴图已生成'),trs('AM/ANM/AO/GMM 已输出到\n{0}\nANM R=遮罩、G=255-法线G；GMM 为常量初值。').format(Path(base)))
+        QMessageBox.information(self,tr('TRACK_TEXTURE_GENERATED'),tr('AM_ANM_AO_GMM_EXPORTED_TO_0_ANM_R_MASK_G_255_NORMAL_G_GMM_IS').format(Path(base)))
 
     def save_track(self):
         n=self.current();self.snapshot();n.settings['track']={'mode':self.track_mode.currentText(),'uv_speed':self.track_speed.value(),'radius':self.wheel_radius.value(),'reverse':self.track_reverse.isChecked()}
@@ -1305,19 +1306,19 @@ class Window(QMainWindow):
             n=self.scene.nodes[uid];n.settings.update(preview_texture=maps['am'],alpha_cutoff=self.alpha.value(),material_maps=copy.deepcopy(maps),material_settings=copy.deepcopy(cfg))
         self.refresh_view()
     def choose_map(self,entry):
-        p,_=QFileDialog.getOpenFileName(self,trs('选择贴图'),'','Texture (*.png *.jpg *.jpeg *.dds *.tga *.bmp)')
+        p,_=QFileDialog.getOpenFileName(self,tr('SELECT_TEXTURE'),'','Texture (*.png *.jpg *.jpeg *.dds *.tga *.bmp)')
         if p:entry.setText(p)
     def inspect_material(self):
         from .materials import inspect_texture
         maps,cfg=self.material_values();report={k:inspect_texture(p) for k,p in maps.items() if p}
         self.log.appendPlainText(json.dumps(report,ensure_ascii=False,indent=2))
-        QMessageBox.information(self,trs('贴图通道检查'),trs('各通道最小值、最大值、均值和标准差已输出到操作记录。'))
+        QMessageBox.information(self,tr('TEXTURE_CHANNEL_CHECK'),tr('PER_CHANNEL_MIN_MAX_MEAN_AND_STANDARD_DEVIATION_HAVE_BEEN_WR'))
     def material_diagnostic(self,index):
         self.viewport.diagnostic=index;self.viewport.update()
     def convert_material(self):
         from .materials import convert_material
         self.current();maps,cfg=self.material_values()
-        base=QFileDialog.getExistingDirectory(self,trs('选择材质输出父目录'))
+        base=QFileDialog.getExistingDirectory(self,tr('CHOOSE_THE_MATERIAL_OUTPUT_PARENT_DIRECTORY'))
         if not base:return
         import time
         out=Path(base)/('material_'+time.strftime('%Y%m%d_%H%M%S'))
@@ -1328,13 +1329,13 @@ class Window(QMainWindow):
             node.settings['material_settings']={**cfg,'normal_encoding':'anm','flip_normal_y':False,'ao_channel':'G'};node.settings['alpha_cutoff']=self.alpha.value()
         self.refresh();self.log.appendPlainText('Convert material: '+str(out)+'; ANM A/G, GMM specular/metallic, DXT1/5 with full mipmap.')
     def choose_texture(self):
-        p,_=QFileDialog.getOpenFileName(self,trs('选择贴图'),'','Texture (*.png *.jpg *.dds *.tga *.bmp)')
+        p,_=QFileDialog.getOpenFileName(self,tr('SELECT_TEXTURE'),'','Texture (*.png *.jpg *.dds *.tga *.bmp)')
         if p:self.texture.setText(p)
     def choose_client(self):
-        path=QFileDialog.getExistingDirectory(self,trs('选择 WoT 客户端目录'),self.client_root.text())
+        path=QFileDialog.getExistingDirectory(self,tr('SELECT_WOT_CLIENT_DIRECTORY'),self.client_root.text())
         if not path:return
         if not (Path(path)/'res'/'packages'/'scripts.pkg').is_file():
-            QMessageBox.warning(self,trs('选择 WoT 客户端目录'),trs('The selected directory is not a valid WoT client (missing res/packages/scripts.pkg).'))
+            QMessageBox.warning(self,tr('SELECT_WOT_CLIENT_DIRECTORY'),tr('THE_SELECTED_DIRECTORY_IS_NOT_A_VALID_WOT_CLIENT_MISSING_RES'))
             return
         self.apply_client_root(path)
 
@@ -1364,7 +1365,7 @@ class Window(QMainWindow):
             for entry in catalog:self.host_vehicle.addItem(entry['name'],entry)
             matching=[i for i,entry in enumerate(catalog) if entry['level']==self.vehicle['level'].text() and self.vehicle['class'].text() in entry.get('tags','').split() and 'secret' not in entry.get('tags','').split()]
             if matching:self.host_vehicle.setCurrentIndex(matching[0])
-            self.log.appendPlainText(trs('{0}：已合并 {1} 个车辆条目；优先匹配同等级同类别的只读模板。').format(nation, len(catalog)))
+            self.log.appendPlainText(tr('0_MERGED_1_VEHICLE_ENTRIES_PREFERRING_READ_ONLY_TEMPLATES_OF').format(nation, len(catalog)))
 
         finally:QApplication.restoreOverrideCursor()
     def check_component_plan(self):
@@ -1379,7 +1380,7 @@ class Window(QMainWindow):
         values=self.vehicle_values()
         source=ClientSources(self.client_root.text(),self.client_version.text());host=self.host_vehicle.currentText().strip()
         if not host:raise ValueError('Select the original host vehicle.')
-        base=QFileDialog.getExistingDirectory(self,trs('选择注册包输出父目录'))
+        base=QFileDialog.getExistingDirectory(self,tr('CHOOSE_THE_REGISTRATION_PACKAGE_OUTPUT_PARENT_DIRECTORY'))
         if not base:return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -1391,13 +1392,13 @@ class Window(QMainWindow):
                 report=export_clone(source,values['nation'],host,values['name'],Path(base)/values['name'],**options)
             self.log.appendPlainText(json.dumps(report,ensure_ascii=False,indent=2))
             message='Generated the scene four components, muzzle and assembly mounts, vehicle definition and wotmod.\nCollision and physics still inherit the host, and the tracks are static visuals; game-load verification not yet done.' if bind_scene else 'Generated a host clone, independent component IDs, a merged manifest and a wotmod.\nModel and physics inherit the host; game-load verification not done.'
-            QMessageBox.information(self,trs('车辆候选已生成'),message)
+            QMessageBox.information(self,tr('VEHICLE_CANDIDATE_GENERATED'),message)
         finally:QApplication.restoreOverrideCursor()
     def refresh_client_inventory(self):
         root=self.client_root.text().strip();version=self.client_version.text().strip()
         if not root:
             self.compatibility_inventory=None
-            self.compatibility_inventory_label.setText(trs('模组目录：未设置客户端路径'))
+            self.compatibility_inventory_label.setText(tr('MOD_DIRECTORY_NO_CLIENT_PATH_SET'))
             return None
         try:
             from .vehicles import ClientSources
@@ -1412,7 +1413,7 @@ class Window(QMainWindow):
             tap_count=len(snapshot.get('tap',{}).get('packages') or [])
             watermark_count=len(snapshot.get('watermarked_packages') or [])
             self.compatibility_inventory_label.setText(
-                trs('已扫描 {0} 包；资源路径冲突 {1}；ID 冲突 {2}；TAP {3}；工坊坦克标记 {4}；ID 记录 {5}').format(pc.get('packages',0), pc.get('conflicts',0), len(snapshot['id_inventory'].get('conflicts',[])), tap_count, watermark_count, counts.get('records',0)))
+                tr('SCANNED_0_PACKAGES_RESOURCE_PATH_CONFLICTS_1_ID_CONFLICTS_2').format(pc.get('packages',0), pc.get('conflicts',0), len(snapshot['id_inventory'].get('conflicts',[])), tap_count, watermark_count, counts.get('records',0)))
 
             return snapshot
         except Exception as exc:
@@ -1440,7 +1441,7 @@ class Window(QMainWindow):
                 lines.append('Same-name variant: '+', '.join('%s → %s'%(k,v) for k,v in report['variants'].items()))
             if report.get('errors'):
                 lines.append('Error: '+'; '.join('%s: %s'%(e.get('name'),e.get('error')) for e in report['errors']))
-            QMessageBox.information(self,trs('前置模组'),'\n'.join(lines))
+            QMessageBox.information(self,tr('PREREQUISITE_MODS'),'\n'.join(lines))
         return report
 
     def install_prerequisites(self):
@@ -1450,11 +1451,11 @@ class Window(QMainWindow):
         status=report.get('status');total=len(PREREQUISITES)
         ready=len(report.get('present') or [])+len(report.get('installed') or [])
         if status=='ok':
-            base=trs('前置模组：已自动安装') if report.get('installed') else trs('Prerequisite mods: ready')
+            base=tr('PREREQUISITE_MODS_INSTALLED_AUTOMATICALLY') if report.get('installed') else tr('PREREQUISITE_MODS_READY')
             text='%s (%d/%d)'%(base,ready,total)
-        elif status=='no_client':text=trs('前置模组：未选择客户端')
-        elif status=='invalid_client':text=trs('前置模组：客户端路径无效')
-        else:text='%s (%d/%d)'%(trs('前置模组：检查失败'),ready,total)
+        elif status=='no_client':text=tr('PREREQUISITE_MODS_NO_CLIENT_SELECTED')
+        elif status=='invalid_client':text=tr('PREREQUISITE_MODS_INVALID_CLIENT_PATH')
+        else:text='%s (%d/%d)'%(tr('PREREQUISITE_MODS_CHECK_FAILED'),ready,total)
         self.prerequisite_status.setText(text)
         self.prerequisite_status.setToolTip(json.dumps(report,ensure_ascii=False,indent=2))
 
@@ -1469,7 +1470,7 @@ class Window(QMainWindow):
         source.compatibility_inventory=snapshot
         counts=snapshot['path_inventory'].get('counts',{})
         watermark_count=len(snapshot.get('watermarked_packages') or [])
-        self.log.appendPlainText(trs('兼容库存：复用启动扫描 {0} 包、{1} 条 ID、{2} 个工坊坦克标记包；包清单变化时已重扫。').format(counts.get('packages',0), len(snapshot['id_inventory'].get('records',[])), watermark_count))
+        self.log.appendPlainText(tr('COMPATIBILITY_INVENTORY_REUSING_STARTUP_SCAN_OF_0_PACKAGES_1').format(counts.get('packages',0), len(snapshot['id_inventory'].get('records',[])), watermark_count))
 
         return snapshot
     def manage_installed_mods(self):
@@ -1480,7 +1481,7 @@ class Window(QMainWindow):
         dialog.exec()
         if dialog.changed:
             self.refresh_client_inventory()
-            self.log.appendPlainText(trs('组合模组已更新；旧包备份与新组合路径记录在管理窗口。'))
+            self.log.appendPlainText(tr('COMBINED_MOD_UPDATED_BACKUP_OF_OLD_PACKAGES_AND_THE_NEW_COMB_2'))
 
     def show_id_inventory(self):
         from .vehicles import ClientSources
@@ -1518,7 +1519,7 @@ class Window(QMainWindow):
         while (mods_dir/default_name).exists():
             default_name=Path(suggested_name).stem+'_new'+str(serial)+Path(suggested_name).suffix;serial+=1
         dialog_path=str(mods_dir/default_name) if mods_dir.is_dir() else suggested_name
-        output_file,_=QFileDialog.getSaveFileName(self,trs('导出单个 TAP 兼容 wotmod'),dialog_path,'WoT mod (*.wotmod)')
+        output_file,_=QFileDialog.getSaveFileName(self,tr('EXPORT_A_SINGLE_TAP_COMPATIBLE_WOTMOD'),dialog_path,'WoT mod (*.wotmod)')
         if not output_file:return
         output_parent=Path(output_file).parent
         while (output_parent/default_name).exists():
@@ -1527,13 +1528,14 @@ class Window(QMainWindow):
         from .delivery import new_export_build_dir,publish_wotmod_only
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
-            self.log.appendPlainText(trs('导出前兼容性检查：刷新本地模组，扫描 ID 与资源路径；如有冲突，先整合再复查拟安装方案。'))
+            self.log.appendPlainText(tr('PRE_EXPORT_COMPATIBILITY_CHECK_REFRESH_LOCAL_MODS_SCAN_IDS_A_2'))
             from .armor_native_export import NativeRegionConflict
             resolved = False
             while True:
                 build_dir=new_export_build_dir()
                 try:
-                    report=export_tap(self.scene,source,values['nation'],host,values['name'],build_dir,version=self.client_version.text(),display_name=values['display_name'],level=int(values['level']),vehicle_class=values['class'],price=int(values['price']),health=int(values['health']))
+                    from .progress import run_blocking_with_progress
+                    report=run_blocking_with_progress(self,tr('EXPORTING_PLEASE_WAIT'),lambda progress: export_tap(self.scene,source,values['nation'],host,values['name'],build_dir,version=self.client_version.text(),display_name=values['display_name'],level=int(values['level']),vehicle_class=values['class'],price=int(values['price']),health=int(values['health'])))
                 except NativeRegionConflict as conflict:
                     if resolved or not self.resolve_region_conflicts([conflict]):
                         raise
@@ -1563,9 +1565,9 @@ class Window(QMainWindow):
                 self.log.appendPlainText('Gun/muzzle effect export check:\n'+'\n'.join(f'[{f.status}] {f.code}：{f.reason}' for f in gun_checks))
             diagnostic_path=debug/'load_diagnostics.json';diagnostic_path.write_text(report_json(findings),encoding='utf-8')
             failures=sum(f.status=='fail' for f in findings);warnings=sum(f.status=='warning' for f in findings)
-            self.mark_dirty();self.log.appendPlainText(delivery['install_hint']);self.log.appendPlainText(trs('加载诊断：{0}项失败，{1}项提示；{2}').format(failures, warnings, diagnostic_path))
+            self.mark_dirty();self.log.appendPlainText(delivery['install_hint']);self.log.appendPlainText(tr('LOAD_DIAGNOSTICS_0_FAILURES_1_WARNINGS_2').format(failures, warnings, diagnostic_path))
 
-            if failures:raise ValueError(delivery['install_hint']+trs('\n候选已生成，但加载诊断发现{0}项失败。打开「加载诊断」查看具体路径和处理方法；此包尚不适合部署。中间产物：{1}；报告：{2}').format(failures, delivery["work_dir"], delivery["debug_dir"]))
+            if failures:raise ValueError(delivery['install_hint']+tr('CANDIDATE_GENERATED_BUT_LOAD_DIAGNOSTICS_FOUND_0_FAILURES_OP').format(failures, delivery["work_dir"], delivery["debug_dir"]))
 
             from .delivery import (installed_load_conflicts,supersede_contained_packages,
                                    update_delivery_package_path,apply_superset_load_order)
@@ -1632,11 +1634,11 @@ class Window(QMainWindow):
             self.log.appendPlainText(json.dumps(report,ensure_ascii=False,indent=2))
             details='Delivers only one .wotmod; no workshop programs, script fragments or installer.'
             inherited=delivery.get('inherited_program_members',[])
-            if inherited:details+=trs('\n包内原样保留 {0} 个既有依赖模块，来源及哈希已核验。').format(len(inherited))
+            if inherited:details+=tr('KEPT_0_EXISTING_DEPENDENCY_MODULES_AS_IS_INSIDE_THE_PACKAGE').format(len(inherited))
 
             barrel_runtime=report.get('barrel_runtime') or {}
             if barrel_runtime.get('config'):
-                details+=trs('\n多炮管：逐炮参数已打包；逐炮俯仰与直击伤害需另装 Offhangar2 {0} 多炮管运行时候选包，待实机验收。').format(barrel_runtime['required_offhangar_version'])
+                details+=tr('MULTI_BARREL_PER_BARREL_PARAMETERS_PACKAGED_PER_BARREL_PITCH').format(barrel_runtime['required_offhangar_version'])
 
             if report.get('unsupported_mechanisms'):details+='\nScript mechanics not included in the vehicle package: '+'、'.join(report['unsupported_mechanisms'])
             checked=report['compatibility_check']
@@ -1646,15 +1648,15 @@ class Window(QMainWindow):
                    'Compatibility: passed; the integrated package auto-prerequisites and fully contains the conflicting package contents.' if superseded else ('Compatibility: passed the proposed-install re-check (the old packages below must be removed first, then install; they cannot be placed together with the old packages).' if delivery['disable_before_install'] else 'Compatibility: passed the local installed-mod re-check; no old packages need to be removed.')]
             if tap.get('detected'):
                 if superseded:
-                    lines.append(trs('TAP 兼容：已并入 {0} 个 TAP 包，校验 {1} 个注册表成员哈希；冲突旧包应备份移出 mods，单靠前置命名仍会产生拒载记录。').format(int(tap.get('merged') or 0), len(tap.get('verified_members') or [])))
+                    lines.append(tr('TAP_COMPATIBILITY_MERGED_0_TAP_PACKAGES_VERIFIED_1_REGISTRY').format(int(tap.get('merged') or 0), len(tap.get('verified_members') or [])))
 
                 else:
-                    lines.append(trs('TAP 兼容：已并入 {0} 个 TAP 包，校验 {1} 个注册表成员哈希一致；安装前移出 {2} 个旧包').format(int(tap.get('merged') or 0), len(tap.get('verified_members') or []), len(tap.get('disable_before_install') or [])))
+                    lines.append(tr('TAP_COMPATIBILITY_MERGED_0_TAP_PACKAGES_VERIFIED_1_REGISTRY_2').format(int(tap.get('merged') or 0), len(tap.get('verified_members') or []), len(tap.get('disable_before_install') or [])))
 
             else:
                 lines.append('TAP compatible: no TAP detected, exported as an ordinary package')
             if gun_checks:
-                lines.append(trs('火炮/炮口特效检查：{0} 项通过，{1} 项提示（共享登记、炮声、粒子、炮口挂点）。').format(sum(f.status=='pass' for f in gun_checks), sum(f.status=='warning' for f in gun_checks)))
+                lines.append(tr('GUN_MUZZLE_EFFECTS_CHECK_0_PASSED_1_WARNINGS_SHARED_REGISTRA').format(sum(f.status=='pass' for f in gun_checks), sum(f.status=='warning' for f in gun_checks)))
 
                 lines.extend(f.reason for f in gun_checks if f.status=='warning')
             fx_install=delivery.get('gun_effect_installation') or {}
@@ -1667,29 +1669,29 @@ class Window(QMainWindow):
                 else:
                     lines.append('Vehicle package management: '+str(management.get('reason') or 'Split sources not yet verified'))
             if watermark_sources:=((report.get('compatibility') or {}).get('watermarked_packages') or []):
-                lines.append(trs('赛博水印合并：已吸收 {0} 个历史工坊坦克包；成品保留该水印供后续合并识别。').format(len(watermark_sources)))
+                lines.append(tr('CYBER_WATERMARK_MERGE_ABSORBED_0_HISTORICAL_WORKSHOP_TANK_PA').format(len(watermark_sources)))
 
             lines.extend([
-                   trs('已扫描模组：{0} 个；拟安装资源冲突：{1} 项').format(report['compatibility_preflight']['package_count'], checked['counts']['resource_conflicts']),
+                   tr('SCANNED_MODS_0_RESOURCE_CONFLICTS_TO_INSTALL_1').format(report['compatibility_preflight']['package_count'], checked['counts']['resource_conflicts']),
 
-                   trs('安装位置：{0}').format(delivery['install_into']),trs('内部构建缓存（不随包交付）：{0}').format(delivery['work_dir']),trs('内部诊断缓存（不随包交付）：{0}').format(delivery['debug_dir'])])
+                   tr('INSTALL_LOCATION_0').format(delivery['install_into']),tr('INTERNAL_BUILD_CACHE_NOT_DELIVERED_WITH_THE_PACKAGE_0').format(delivery['work_dir']),tr('INTERNAL_DIAGNOSTICS_CACHE_NOT_DELIVERED_WITH_THE_PACKAGE_0').format(delivery['debug_dir'])])
 
             if load.get('strategy')=='superset_loads_first':
-                lines.insert(0,trs('交付包完整包含 {0} 个冲突旧包；旧包须备份移出活动 mods，避免客户端拒载提示。').format(len(load['contained'])))
+                lines.insert(0,tr('DELIVERY_PACKAGE_FULLY_CONTAINS_0_CONFLICTING_OLD_PACKAGES_B').format(len(load['contained'])))
 
             if retirement.get('backups'):
-                lines.insert(0,trs('已校验备份并停用 {0} 个旧包；活动包重叠为 0。备份：{1}').format(len(retirement['backups']), retirement['backup_dir']))
+                lines.insert(0,tr('VERIFIED_BACKUPS_AND_DISABLED_0_OLD_PACKAGES_ACTIVE_PACKAGE').format(len(retirement['backups']), retirement['backup_dir']))
 
             elif load.get('unresolved'):
                 lines.insert(0,'These installed packages overlap with and are not contained in the new package; the client will ignore one of them, so remove them first: ')
-                lines.extend(trs('{0}（重叠 {1} 个 res/ 成员）').format(Path(item['package']).name, item['shared_paths']) for item in load['unresolved'])
+                lines.extend(tr('0_OVERLAPPING_1_RES_MEMBERS').format(Path(item['package']).name, item['shared_paths']) for item in load['unresolved'])
 
             disabled=delivery['disable_before_install']
             if disabled and load.get('strategy')!='superset_loads_first':
                 details+='\nCompatible integration package generated; back up and remove the following old packages before installing:\n'+'\n'.join(Path(p).name for p in disabled)
                 lines.insert(0,'The client ignores the other package with overlapping member paths; the integration package has merged these old packages, remove them first: ')
                 lines.extend(Path(p).name for p in disabled)
-            QMessageBox.information(self,trs('TAP 导出完成'),'\n'.join(lines)+trs('\n\n{0}\n隐藏登记：secret\n前置：nosecrettanks.wotmod + offline_limiter_remover.wotmod\n未做游戏加载验收。').format(details))
+            QMessageBox.information(self,tr('TAP_EXPORT_COMPLETE'),'\n'.join(lines)+tr('0_HIDDEN_REGISTRATION_SECRET_PREREQUISITES_NOSECRETTANKS_WOT').format(details))
 
             return True
         finally:QApplication.restoreOverrideCursor()
@@ -1697,20 +1699,20 @@ class Window(QMainWindow):
         from .vehicle_setup import validate_vehicle_settings
         values={key:entry.text().strip() for key,entry in self.vehicle.items()}
         errors=validate_vehicle_settings(values)
-        if errors:raise ValueError('\n'.join(trs(error) for error in errors))
+        if errors:raise ValueError('\n'.join(tr(error) for error in errors))
         return values
     def save_vehicle(self):
         values=self.vehicle_values();self.snapshot()
         self.scene.settings['vehicle']=values
         self.scene.settings['client']={'root':self.client_root.text(),'version':self.client_version.text(),'host':self.host_vehicle.currentText()}
-        self.log.appendPlainText(trs('车辆参数与数据源已保存到工程。'))
+        self.log.appendPlainText(tr('VEHICLE_PARAMETERS_AND_DATA_SOURCES_SAVED_TO_THE_PROJECT'))
     def group(self):
         ids=self.selected_ids()
         if not ids:raise ValueError('Select the parts that make up the component.')
         name,ok=QInputDialog.getText(self,'Build component','Component name',text='TurretGroup')
         if ok:self.snapshot();n=self.scene.group(ids,name);self.refresh();self.pick(n.uuid)
     def build_add_menu(self):
-        menu=QMenu(trs('添加'),self);menu.setObjectName('add_object_menu')
+        menu=QMenu(tr('ADD'),self);menu.setObjectName('add_object_menu')
         axes_menu=menu.addMenu('Empty pivot')
         for axes,label in [('X','X axis'),('Y','Y axis'),('Z','Z axis'),('XYZ','All axes XYZ')]:
             action=axes_menu.addAction(label);action.setData(axes)
@@ -1747,7 +1749,7 @@ class Window(QMainWindow):
         from .pivots import mapping_report
         report=mapping_report(self.scene)
         self.log.appendPlainText(json.dumps(report,ensure_ascii=False,indent=2))
-        QMessageBox.information(self,trs('WoT 转轴映射检查'),'\n'.join(report['errors']+report['warnings']) if report['errors'] else 'Standard axis and position check passed; in-game load not yet verified.\n'+'\n'.join(report['warnings']))
+        QMessageBox.information(self,tr('WOT_PIVOT_MAPPING_CHECK_2'),'\n'.join(report['errors']+report['warnings']) if report['errors'] else 'Standard axis and position check passed; in-game load not yet verified.\n'+'\n'.join(report['warnings']))
     def empty(self):
         name,ok=QInputDialog.getText(self,'Create Empty','Mount name',text='TurretPivot')
         if ok:self.snapshot();n=self.scene.add_empty(name);self.refresh();self.pick(n.uuid)
@@ -1788,7 +1790,7 @@ class Window(QMainWindow):
     def delete(self):
         ids=set(self.selected_ids())
         if not ids:return
-        if QMessageBox.question(self,trs('删除对象'),trs('删除所选对象及其子级？'))!=QMessageBox.StandardButton.Yes:return
+        if QMessageBox.question(self,tr('DELETE_OBJECT'),tr('DELETE_THE_SELECTED_OBJECT_AND_ITS_CHILDREN_2'))!=QMessageBox.StandardButton.Yes:return
         self.snapshot()
         while True:
             extra={n.uuid for n in self.scene.nodes.values() if n.parent in ids}
@@ -1801,15 +1803,15 @@ class Window(QMainWindow):
         if not getattr(self,'suppress_title',False):self.update_title()
     def update_title(self):
         vehicle=self.scene.settings.get('vehicle',{})
-        name=self.project.name if self.project else (vehicle.get('display_name') or trs('未命名工程'))
-        brand = trs('WoT Ship Workshop' if self.workbench_category == 'ship_external' else
+        name=self.project.name if self.project else (vehicle.get('display_name') or tr('UNTITLED_PROJECT'))
+        brand = tr('WoT Ship Workshop' if self.workbench_category == 'ship_external' else
                  'WoT Fixed-Wing Workshop' if self.workbench_category == 'fixed_wing_external' else
                  'WoT Aircraft Workshop' if self.workbench_category == 'helicopter_external' else 'WoT Tank Workshop')
         self.setWindowTitle(('* ' if self.dirty else '')+brand+' · '+name)
     def closeEvent(self,event):
         if not self.dirty or getattr(self,'force_close',False) or not self.scene.nodes:
             event.accept();return
-        answer=QMessageBox.question(self,trs('退出'),trs('The project has unsaved changes; save and exit?'),QMessageBox.StandardButton.Save|QMessageBox.StandardButton.Discard|QMessageBox.StandardButton.Cancel)
+        answer=QMessageBox.question(self,tr('EXIT'),tr('THE_PROJECT_HAS_UNSAVED_CHANGES_SAVE_AND_EXIT_2'),QMessageBox.StandardButton.Save|QMessageBox.StandardButton.Discard|QMessageBox.StandardButton.Cancel)
         if answer==QMessageBox.StandardButton.Cancel:event.ignore();return
         if answer==QMessageBox.StandardButton.Save:
             self.save()
@@ -1819,14 +1821,14 @@ class Window(QMainWindow):
         from .vehicles import ClientSources
         root=self.client_root.text().strip()
         if not root or not (Path(root)/'res/packages/scripts.pkg').is_file():
-            root=QFileDialog.getExistingDirectory(self,trs('选择 WoT 客户端：用于只读准备车辆基底'))
-            if not root:raise ValueError(trs('尚未选择客户端；工程未创建。'))
+            root=QFileDialog.getExistingDirectory(self,tr('SELECT_THE_WOT_CLIENT_USED_TO_PREPARE_THE_VEHICLE_BASE_READ_2'))
+            if not root:raise ValueError(tr('NO_CLIENT_CHOSEN_YET_PROJECT_NOT_CREATED'))
             self.set_client_root(root)
             self.ensure_prerequisites()
         source=ClientSources(root,self.client_version.text())
         from .compatibility_check import attach_tap_library
         tap_library=attach_tap_library(source)
-        if tap_library:self.log.appendPlainText(trs('客户端未完全安装 TAP；已从本地库加载 TAP 1.7 进行兼容性检查：%s') % tap_library)
+        if tap_library:self.log.appendPlainText(tr('CLIENT_DOES_NOT_HAVE_FULL_TAP_INSTALLED_TAP_1_7_WAS_LOADED_F') % tap_library)
         return source
     def prepare_wizard_base(self,values):
         from .project_bootstrap import prepare_vehicle_base
@@ -1848,7 +1850,7 @@ class Window(QMainWindow):
             try:
                 if self.apply_startup_payload(payload):return True
             except Exception as error:
-                self.log.appendPlainText(traceback.format_exc());QMessageBox.critical(self,trs('工程准备未完成'),str(error))
+                self.log.appendPlainText(traceback.format_exc());QMessageBox.critical(self,tr('PROJECT_PREPARATION_NOT_COMPLETE'),str(error))
         return False
     def apply_startup_payload(self,payload,obj_path=None,parts=None,instances=None,pivot_settings=None):
         pivot_settings=copy.deepcopy(pivot_settings or payload.get('pivot_settings') or {})
@@ -1859,7 +1861,7 @@ class Window(QMainWindow):
         mobility_performance=copy.deepcopy(payload.get('mobility_performance') or {})
         armor_stage_requested=bool(payload.get('armor_stage_requested',False))
         if payload['mode']=='edit_project':
-            path,_=QFileDialog.getOpenFileName(self,trs('选择要修改的坦克工程'),str(ROOT/'projects'),'Workshop project (*.wotproj *.json)')
+            path,_=QFileDialog.getOpenFileName(self,tr('SELECT_THE_TANK_PROJECT_TO_MODIFY'),str(ROOT/'projects'),'Workshop project (*.wotproj *.json)')
             if not path:return False
             self.open_project(path);return True
         if payload['mode']=='new':
@@ -1899,7 +1901,7 @@ class Window(QMainWindow):
                 values=default_vehicle_settings(vehicle+' Edit copy');values.update(nation=nation,level=entry['level'],**{'class':next((c for c in ('lightTank','mediumTank','heavyTank','AT-SPG','SPG') if c in entry['tags'].split()),'mediumTank')})
                 prepared=self.prepare_wizard_base(values)
         elif obj_path is None:
-            obj_path,_=QFileDialog.getOpenFileName(self,trs('选择你的 OBJ 模型'),'','Model (*.obj *.zip)')
+            obj_path,_=QFileDialog.getOpenFileName(self,tr('SELECT_YOUR_OBJ_MODEL_2'),'','Model (*.obj *.zip)')
             if not obj_path:return False
         if native_source:
             if payload.get('turret_mode','single')!='single':raise ValueError('The native gun-swap path currently uses a single turret; for multi-turrets use an independent assembly project.')
@@ -1955,7 +1957,7 @@ class Window(QMainWindow):
                     for node in gun_nodes:
                         node.position=[float(node.position[i])-float(position[i]) for i in range(3)]
                 attach_hidden_turret(scene,gun_nodes,position)
-                self.log.appendPlainText(trs('无炮塔坦克：已构建不可见挂点，主炮悬挂于该位置。'))
+                self.log.appendPlainText(tr('TURRETLESS_TANK_AN_INVISIBLE_MOUNT_HAS_BEEN_BUILT_AND_THE_MA_2'))
         self.create_workflow_structure(scene,payload.get('turret_mode','single'),imported)
         from .gui_presets import apply_gui_preset
         apply_gui_preset(scene)
@@ -1965,10 +1967,10 @@ class Window(QMainWindow):
         self.dirty=True;self.refresh();self.update_title();self.viewport.frame_all();self.tabs.setCurrentIndex(1)
         self.log.appendPlainText('Base preparation complete: '+prepared['host']+'；'+prepared['note'])
         if native_source:
-            self.log.appendPlainText(trs('原生换炮：游戏直接读取原始模型、骨骼、材质与碰撞；不导出预览网格。'))
+            self.log.appendPlainText(tr('NATIVE_GUN_SWAP_THE_GAME_READS_THE_ORIGINAL_MODEL_SKELETON_M_2'))
             for note in scene.settings.get('native_preview_notes',[]):self.log.appendPlainText(note)
-        self.log.appendPlainText(trs('下一步：将模型部件绑定到车体/底盘/炮塔/火炮分组，放置炮塔 Y 与火炮 X 转轴，然后检查四组件。'))
-        if payload.get('turret_mode')=='multi':self.log.appendPlainText(trs('已构建两个独立的炮塔装配组；可继续添加。多炮塔运行尚未适配；普通单包导出不冒充多炮塔成品。'))
+        self.log.appendPlainText(tr('NEXT_BIND_THE_MODEL_PARTS_TO_THE_HULL_CHASSIS_TURRET_GUN_GRO_2'))
+        if payload.get('turret_mode')=='multi':self.log.appendPlainText(tr('TWO_INDEPENDENT_TURRET_ASSEMBLY_GROUPS_HAVE_BEEN_BUILT_YOU_C_2'))
         if armor_stage_requested and not payload.get('model_only', False):
             from .design_workflow import run_armor_stage
             if run_armor_stage(self,show_intro=False):
@@ -1979,12 +1981,12 @@ class Window(QMainWindow):
     def show_wizard_finish(self):
         dialog=QDialog(self)
         dialog.setObjectName('wizard_finish_dialog')
-        dialog.setWindowTitle(trs('构建向导 · 装甲编辑完成'))
+        dialog.setWindowTitle(tr('BUILD_WIZARD_ARMOR_EDITING_COMPLETE_2'))
         layout=QHBoxLayout(dialog)
-        save_export=QPushButton(trs('保存并导出'),dialog)
+        save_export=QPushButton(tr('SAVE_EXPORT_2'),dialog)
         save_export.setObjectName('wizard_save_export')
         save_export.setDefault(True)
-        edit=QPushButton(trs('进入主编辑器'),dialog)
+        edit=QPushButton(tr('ENTER_MAIN_EDITOR'),dialog)
         edit.setObjectName('wizard_enter_editor')
         layout.addWidget(save_export);layout.addWidget(edit)
 
@@ -2065,7 +2067,7 @@ class Window(QMainWindow):
         except Exception:self.undo();raise
         self.refresh();self.viewport.frame_all()
     def import_file(self,path=None,collision=False):
-        if not path:path,_=QFileDialog.getOpenFileName(self,trs('导入模型'),'','Model (*.obj *.zip *.model)')
+        if not path:path,_=QFileDialog.getOpenFileName(self,tr('IMPORT_MODEL'),'','Model (*.obj *.zip *.model)')
         if not path:return
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -2081,7 +2083,7 @@ class Window(QMainWindow):
                 raise
             if collision:
                 for n in nodes:n.role='collision'
-            self.mark_dirty();self.refresh();self.viewport.frame_all();self.log.appendPlainText(trs('导入 {0}：{1} 个对象。').format(path, len(nodes)))
+            self.mark_dirty();self.refresh();self.viewport.frame_all();self.log.appendPlainText(tr('IMPORTED_0_1_OBJECTS').format(path, len(nodes)))
 
         finally:QApplication.restoreOverrideCursor()
     def save(self,save_as=False):
@@ -2091,7 +2093,7 @@ class Window(QMainWindow):
         if not path:
             from .vehicle_setup import filename_stem_from_display
             stem=filename_stem_from_display(values['display_name'])
-            path,_=QFileDialog.getSaveFileName(self,trs('保存工程'),str(ROOT/'projects'/(stem+'.wotproj')),'Workshop project (*.wotproj)')
+            path,_=QFileDialog.getSaveFileName(self,tr('SAVE_PROJECT'),str(ROOT/'projects'/(stem+'.wotproj')),'Workshop project (*.wotproj)')
             if path:
                 selected=Path(path)
                 target=selected.with_name(stem+'.wotproj')
@@ -2099,7 +2101,7 @@ class Window(QMainWindow):
         if path:
             target=Path(path)
             if target.exists() and (self.project is None or target.resolve()!=self.project.resolve()):
-                QMessageBox.warning(self,trs('工程名已存在'),trs('不会覆盖已有工程：{0}。请使用另一个坦克名或选择新文件名。').format(target.name))
+                QMessageBox.warning(self,tr('PROJECT_NAME_ALREADY_EXISTS'),tr('WILL_NOT_OVERWRITE_EXISTING_PROJECT_0_USE_ANOTHER_TANK_NAME').format(target.name))
 
                 return
             self.scene.settings['vehicle']=values
@@ -2109,7 +2111,7 @@ class Window(QMainWindow):
             return True
         return False
     def open_project(self,path=None):
-        if not path:path,_=QFileDialog.getOpenFileName(self,trs('打开工程'),str(ROOT/'projects'),'Workshop project (*.wotproj *.json)')
+        if not path:path,_=QFileDialog.getOpenFileName(self,tr('OPEN_PROJECT'),str(ROOT/'projects'),'Workshop project (*.wotproj *.json)')
         if path:
             self.scene=Scene.load(path);self.project=Path(path);self.history=[];self.future=[]
             values=self.scene.settings.get('vehicle',{})
@@ -2147,10 +2149,10 @@ class Window(QMainWindow):
         self.log.appendPlainText(json.dumps(report,ensure_ascii=False,indent=2))
         self.refresh();self.viewport.frame_all()
         self.tabs.setCurrentIndex(1)
-        QMessageBox.information(self,trs('快速装配完成'),trs('{0} 个炮塔站：底盘{1}件、车体{2}件、机枪{3}件。\n炮塔/炮耳/炮口已建Empty，参数为缺省值，请用武器面板核对射界与炮口位置。').format(len(report['stations']), report['chassis_parts'], report['hull_parts'], report['mg_parts']))
+        QMessageBox.information(self,tr('QUICK_ASSEMBLY_COMPLETE'),tr('0_TURRET_STATIONS_CHASSIS_1_PARTS_HULL_2_PARTS_MACHINE_GUNS').format(len(report['stations']), report['chassis_parts'], report['hull_parts'], report['mg_parts']))
 
     def export_obj(self):
-        path,_=QFileDialog.getSaveFileName(self,trs('导出装配 OBJ'),'','OBJ (*.obj)')
+        path,_=QFileDialog.getSaveFileName(self,tr('EXPORT_ASSEMBLY_OBJ'),'','OBJ (*.obj)')
         if path:self.scene.export_obj(path);self.log.appendPlainText('Export assembly OBJ: '+path)
     def mode(self,value):self.viewport.mode=value;self.viewport.update()
     def wire(self):self.viewport.wire=not self.viewport.wire;self.viewport.update()
@@ -2167,21 +2169,21 @@ class Window(QMainWindow):
                 mesh=self.scene.meshes[n.mesh_id];tri+=len(mesh.indices)
                 if mesh.indices.size and (mesh.indices.min()<0 or mesh.indices.max()>=len(mesh.positions)):issues.append(n.name+': index out of range')
                 if not np.isfinite(mesh.positions).all():issues.append(n.name+': non-finite vertex')
-        self.log.appendPlainText(trs('工程检查：{0} 对象，{1:,} 三角形，{2} 项问题。\n').format(len(self.scene.nodes), tri, len(issues))+'\n'.join(issues))
+        self.log.appendPlainText(tr('PROJECT_CHECK_0_OBJECTS_1_TRIANGLES_2_ISSUES').format(len(self.scene.nodes), tri, len(issues))+'\n'.join(issues))
 
-        QMessageBox.information(self,trs('工程结构检查'), '\n'.join(issues) if issues else trs('结构检查通过：{0:,} 三角形。\n此检查不代表游戏加载或渲染验收。').format(tri))
+        QMessageBox.information(self,tr('PROJECT_STRUCTURE_CHECK'), '\n'.join(issues) if issues else tr('STRUCTURE_CHECK_PASSED_0_TRIANGLES_THIS_CHECK_DOES_NOT_IMPLY').format(tri))
 
     def inspect_havok(self):
         from .havok import inspect
-        path,_=QFileDialog.getOpenFileName(self,trs('选择 Havok 文件'),'','Havok (*.havok);;All files (*)')
+        path,_=QFileDialog.getOpenFileName(self,tr('SELECT_HAVOK_FILE'),'','Havok (*.havok);;All files (*)')
         if not path:return
         report=inspect(path);self.log.appendPlainText(json.dumps(report,ensure_ascii=False,indent=2))
         types=len(report['type_histogram'])
-        QMessageBox.information(self,trs('Havok 只读检查'),trs('SDK {0}\n段：{1}\nITEM 条目 {2}（非零 {3}），类型 {4} 种\nDATA {5} 字节\n\n只读：不解释碰撞几何，不生成 Havok。').format(report['sdk_version'], ', '.join(report['tag0_sections']), report['item_entries'], report['nonzero_entries'], types, report['data_bytes']))
+        QMessageBox.information(self,tr('HAVOK_READ_ONLY_CHECK'),tr('SDK_0_SECTIONS_1_ITEM_ENTRIES_2_NON_ZERO_3_4_TYPES_DATA_5_BY').format(report['sdk_version'], ', '.join(report['tag0_sections']), report['item_entries'], report['nonzero_entries'], types, report['data_bytes']))
 
-    def havok_status(self):QMessageBox.information(self,trs('OBJ → Havok'),trs('SDK20200200 完整碰撞链已接通：逐面装甲与模块绑定 -> 四组件局部坐标 -> 碰撞 / 物理 / 触发 -> 根图压缩与独立回读 -> 合并进既有车辆单包。\n请先绑定完整三分支物理输入。输入清单绑定当前局部几何哈希；几何变化后必须重建凸分解。导出只写新文件；游戏内结果另行验收。'))
+    def havok_status(self):QMessageBox.information(self,tr('OBJ_HAVOK'),tr('SDK20200200_COMPLETE_COLLISION_CHAIN_IS_WIRED_PER_FACE_ARMOR_2'))
     def bind_collision_geometry_recipe(self):
-        path,_=QFileDialog.getOpenFileName(self,trs('绑定完整四组件物理输入清单'),'','Physics input manifest (*.json)')
+        path,_=QFileDialog.getOpenFileName(self,tr('BIND_THE_COMPLETE_FOUR_COMPONENT_PHYSICS_INPUT_MANIFEST_2'),'','Physics input manifest (*.json)')
         if not path:return
         recipe=json.loads(Path(path).read_text(encoding='utf-8-sig'))
         if recipe.get('schema')!='workshop.complete_collision_geometry.v1' or set(recipe.get('components',{}))!={'hull','chassis','turret','gun'}:
@@ -2190,13 +2192,13 @@ class Window(QMainWindow):
         self.log.appendPlainText('Complete physics input bound: '+path+'; on export, check each local mesh against the Havok hash.')
     def export_collision_havok(self):
         from .collision_workflow import export_collision_package
-        base,_=QFileDialog.getOpenFileName(self,trs('选择要修补的完整既有车辆包'),'','Vehicle package (*.wotmod)')
+        base,_=QFileDialog.getOpenFileName(self,tr('SELECT_THE_COMPLETE_EXISTING_VEHICLE_PACKAGE_TO_PATCH_2'),'','Vehicle package (*.wotmod)')
         if not base:return
         recipe=self.scene.settings.get('collision_geometry_recipe')
         if not recipe:
-            recipe,_=QFileDialog.getOpenFileName(self,trs('选择完整四组件物理输入清单'),'','Physics input manifest (*.json)')
+            recipe,_=QFileDialog.getOpenFileName(self,tr('SELECT_THE_COMPLETE_FOUR_COMPONENT_PHYSICS_INPUT_MANIFEST_2'),'','Physics input manifest (*.json)')
             if not recipe:return
-        output,_=QFileDialog.getSaveFileName(self,trs('导出新的完整车辆单包（不写入客户端）'),Path(base).name,'Vehicle package (*.wotmod)')
+        output,_=QFileDialog.getSaveFileName(self,tr('EXPORT_A_NEW_COMPLETE_VEHICLE_SINGLE_PACKAGE_DOES_NOT_WRITE'),Path(base).name,'Vehicle package (*.wotmod)')
         if not output:return
         if not output.lower().endswith('.wotmod'):output+='.wotmod'
         diagnostic=Path(output).with_suffix('.collision.json')
@@ -2209,16 +2211,16 @@ class Window(QMainWindow):
         finally:QApplication.restoreOverrideCursor()
         self.log.appendPlainText(json.dumps(report,ensure_ascii=False,indent=2))
         ready=report.get('installation',{}).get('ready',False)
-        QMessageBox.information(self,trs('碰撞单包已生成'),'Output: '+output+'\nThe four components three branches are verified; the original package, water scripts and current project are kept.'+('On install, use this file to replace the original same-vehicle package; back up the old package and remove it from mods first.' if ready else 'The compatibility report still has duplicate-named resources; complete the integration per the report before installing.')+'\nIn-game grounding, shove and hit results are recorded separately.')
-    def capabilities(self):QMessageBox.information(self,trs('当前能力'),trs('已实现：OBJ/ZIP、静态 WoT 模型读取、对象层级、移动轴、Empty、动画预览、工程保存、OBJ 导出。\n材质支持 AM/法线/GMM/AO；视口 BRDF 光照尚未与 WoT 对照。\n可生成宿主克隆包与单主炮塔四组件场景绑定候选。\n碰撞 OBJ 可经完整物理输入重建三分支并合并进同车单包；任意 SDK 编码、动态履带及其他车型仍按各自状态在游戏内验收。'))
+        QMessageBox.information(self,tr('COLLISION_SINGLE_PACKAGE_GENERATED'),'Output: '+output+'\nThe four components three branches are verified; the original package, water scripts and current project are kept.'+('On install, use this file to replace the original same-vehicle package; back up the old package and remove it from mods first.' if ready else 'The compatibility report still has duplicate-named resources; complete the integration per the report before installing.')+'\nIn-game grounding, shove and hit results are recorded separately.')
+    def capabilities(self):QMessageBox.information(self,tr('CURRENT_CAPABILITIES'),tr('IMPLEMENTED_OBJ_ZIP_STATIC_WOT_MODEL_READING_OBJECT_HIERARCH_2'))
     def package_browser(self):
         from .packages import inspect_package,extract_package
         from PySide6.QtWidgets import QDialog
-        path,_=QFileDialog.getOpenFileName(self,trs('读取游戏包'),'','Game package (*.pkg *.wotmod *.zip)')
+        path,_=QFileDialog.getOpenFileName(self,tr('READ_GAME_PACKAGE'),'','Game package (*.pkg *.wotmod *.zip)')
         if not path:return
         entries=inspect_package(path)
-        dialog=QDialog(self);dialog.setWindowTitle(trs('原包资源浏览'));dialog.resize(950,650)
-        layout=QVBoxLayout(dialog);search=QLineEdit();search.setPlaceholderText(trs('按车辆名或资源路径过滤'));layout.addWidget(search)
+        dialog=QDialog(self);dialog.setWindowTitle(tr('ORIGINAL_PACKAGE_RESOURCE_BROWSE'));dialog.resize(950,650)
+        layout=QVBoxLayout(dialog);search=QLineEdit();search.setPlaceholderText(tr('FILTER_VEHICLE_NAME_OR_RESOURCE_PATH_2'));layout.addWidget(search)
         tree=QTreeWidget();tree.setHeaderLabels(['In-package path','bytes']);tree.setSelectionMode(QTreeWidget.SelectionMode.ExtendedSelection);layout.addWidget(tree)
         for entry in entries:
             if not entry['directory']:tree.addTopLevelItem(QTreeWidgetItem([entry['name'],str(entry['size'])]))
@@ -2227,20 +2229,20 @@ class Window(QMainWindow):
             for k in range(tree.topLevelItemCount()):
                 item=tree.topLevelItem(k);item.setHidden(text.casefold() not in item.text(0).casefold())
         search.textChanged.connect(filter_items)
-        button=QPushButton(trs('将所选资源导出到空目录'));layout.addWidget(button)
+        button=QPushButton(tr('EXPORT_SELECTED_RESOURCES_TO_AN_EMPTY_DIRECTORY_2'));layout.addWidget(button)
         def extract():
             names=[i.text(0) for i in tree.selectedItems()]
             if not names:raise ValueError('Select an in-package resource first.')
-            out=QFileDialog.getExistingDirectory(dialog,trs('选择空输出目录'))
+            out=QFileDialog.getExistingDirectory(dialog,tr('SELECT_AN_EMPTY_OUTPUT_DIRECTORY'))
             if out:
-                count=extract_package(path,out,names);self.log.appendPlainText(trs('解包 {0} 项到 {1}').format(count, out))
+                count=extract_package(path,out,names);self.log.appendPlainText(tr('UNPACKED_0_ITEMS_TO_1').format(count, out))
 
-                QMessageBox.information(dialog,trs('解包完成'),trs('已导出 {0} 项。').format(count))
+                QMessageBox.information(dialog,tr('UNPACKING_COMPLETE'),tr('EXPORTED_0_ITEMS').format(count))
 
         button.clicked.connect(lambda:self.guard(extract));dialog.exec()
     def export_candidate(self):
         from .exporter import export_scene_candidate
-        base=QFileDialog.getExistingDirectory(self,trs('选择导出父目录（将新建候选目录）'))
+        base=QFileDialog.getExistingDirectory(self,tr('SELECT_THE_EXPORT_PARENT_DIRECTORY_A_NEW_CANDIDATE_DIRECTORY_2'))
         if not base:return
         name,ok=QInputDialog.getText(self,'Static resource candidate','ASCII resource name',text='Mark_V_Candidate')
         if not ok:return
@@ -2250,29 +2252,29 @@ class Window(QMainWindow):
             from .delivery import verify_installable_package
             checked=verify_installable_package(result['package']['path']) if result['package'] else None
             self.log.appendPlainText(json.dumps({**result['package'],'package_check':checked},ensure_ascii=False,indent=2))
-            QMessageBox.information(self,trs('候选已导出'),trs('已导出 {0} 个静态部件。\n包：{1}\n中间物：{2}；清单：{3}\n成员全部位于res/，根上有meta.xml。\n无车辆注册、多武器运行控制与完整WoT材质，详见candidate_manifest.json。').format(len(result['objects']), result['package']['path'], Path(base)/name/'staging', Path(base)/name/'candidate_manifest.json'))
+            QMessageBox.information(self,tr('CANDIDATE_EXPORTED'),tr('EXPORTED_0_STATIC_PARTS_PACKAGE_1_STAGING_2_MANIFEST_3_ALL_M').format(len(result['objects']), result['package']['path'], Path(base)/name/'staging', Path(base)/name/'candidate_manifest.json'))
 
         finally:QApplication.restoreOverrideCursor()
     def export_scripts(self):
         from .exporter import export_sidecar
-        source=QFileDialog.getExistingDirectory(self,trs('选择版本目录内容（例如 scripts 子目录的父目录）'))
+        source=QFileDialog.getExistingDirectory(self,tr('SELECT_THE_VERSION_DIRECTORY_CONTENTS_E_G_THE_PARENT_OF_THE_2'))
         if not source:return
-        output=QFileDialog.getExistingDirectory(self,trs('选择发布父目录'))
+        output=QFileDialog.getExistingDirectory(self,tr('SELECT_THE_RELEASE_PARENT_DIRECTORY'))
         if not output:return
         version,ok=QInputDialog.getText(self,'Target game version','res_mods version directory',text='2.3.1.2')
         if not ok:return
         result=export_sidecar(source,output,version);self.log.appendPlainText(json.dumps(result,ensure_ascii=False,indent=2))
-        QMessageBox.information(self,trs('散件导出完成'),trs('已复制并校验 Python 2.7 字节码魔数。字节码魔数检查不等同于游戏运行验证。'))
+        QMessageBox.information(self,tr('FRAGMENT_EXPORT_COMPLETE'),tr('COPIED_AND_VERIFIED_THE_PYTHON_2_7_BYTECODE_MAGIC_THE_BYTECO_2'))
     def package_staging(self):
         from .exporter import pack_wotmod
         from .delivery import INSTALL_HINT,verify_installable_package
-        staging=QFileDialog.getExistingDirectory(self,trs('选择资源目录（res 目录或其父目录）'))
+        staging=QFileDialog.getExistingDirectory(self,tr('SELECT_THE_RESOURCE_DIRECTORY_THE_RES_DIRECTORY_OR_ITS_PAREN_2'))
         if not staging:return
-        path,_=QFileDialog.getSaveFileName(self,trs('保存 wotmod'),'','WoT mod (*.wotmod)')
+        path,_=QFileDialog.getSaveFileName(self,tr('SAVE_WOTMOD_2'),'','WoT mod (*.wotmod)')
         if not path:return
         result=pack_wotmod(staging,path);details=verify_installable_package(path)
         self.log.appendPlainText(json.dumps({**result,'package_check':details},ensure_ascii=False,indent=2))
-        QMessageBox.information(self,trs('打包完成'),INSTALL_HINT+str(Path(path).resolve())+'\nThe ZIP_STORED package has been read back and CRC-verified; all members are under res/, with meta.xml at the root and no ZIP64 local header. The resource directory must itself contain complete vehicle registration data.')
+        QMessageBox.information(self,tr('PACKAGING_COMPLETE'),INSTALL_HINT+str(Path(path).resolve())+'\nThe ZIP_STORED package has been read back and CRC-verified; all members are under res/, with meta.xml at the root and no ZIP64 local header. The resource directory must itself contain complete vehicle registration data.')
 
 def main():
     configure_gl();app=QApplication(sys.argv);app.setStyle('Fusion')

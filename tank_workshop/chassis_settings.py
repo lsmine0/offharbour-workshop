@@ -8,7 +8,7 @@ from copy import copy,deepcopy
 import numpy as np
 from PySide6.QtWidgets import QWidget,QVBoxLayout,QHBoxLayout,QLabel,QCheckBox,QDoubleSpinBox,QPushButton
 from PySide6.QtCore import Signal
-from .i18n import trs
+from .i18n import tr
 
 
 def default_physical_settings(scene):
@@ -79,13 +79,13 @@ class ChassisSettingsWidget(QWidget):
     apply_requested=Signal()
     def __init__(self,parent=None):
         super().__init__(parent);layout=QVBoxLayout(self);layout.setContentsMargins(0,0,0,0)
-        self.enabled=QCheckBox(trs('缩放时保留原生物理履带与轮组驱动'));self.enabled.setObjectName('preserve_physical_chassis');layout.addWidget(self.enabled)
-        note=QLabel(trs('物理底盘：支持单个原生底盘的正向等比缩放与平移；不支持的变换会阻止导出，不自动回退为静态。\n上装整体偏移会使车体、炮塔与主炮一起移动，履带与车轮保持不动。'));note.setWordWrap(True);layout.addWidget(note)
+        self.enabled=QCheckBox(tr('KEEP_NATIVE_PHYSICAL_TRACKS_AND_WHEEL_GROUP_DRIVING_WHEN_SCA'));self.enabled.setObjectName('preserve_physical_chassis');layout.addWidget(self.enabled)
+        note=QLabel(tr('PHYSICAL_CHASSIS_SUPPORTS_POSITIVE_UNIFORM_SCALE_AND_TRANSLA_2'));note.setWordWrap(True);layout.addWidget(note)
         row=QHBoxLayout();self.offset=[]
         for axis in 'XYZ':
             row.addWidget(QLabel(axis));spin=QDoubleSpinBox();spin.setRange(-1000,1000);spin.setDecimals(6);spin.setSingleStep(.01);spin.setSuffix(' m');spin.setObjectName('upper_body_offset_'+axis.lower());row.addWidget(spin);self.offset.append(spin)
         layout.addLayout(row)
-        self.apply_button=QPushButton(trs('应用物理底盘设置与上装偏移'));self.apply_button.setObjectName('apply_physical_chassis');self.apply_button.clicked.connect(self.apply_requested.emit);layout.addWidget(self.apply_button)
+        self.apply_button=QPushButton(tr('APPLY_PHYSICAL_CHASSIS_SETTINGS_AND_SUPERSTRUCTURE_OFFSET'));self.apply_button.setObjectName('apply_physical_chassis');self.apply_button.clicked.connect(self.apply_requested.emit);layout.addWidget(self.apply_button)
         self.status=QLabel();self.status.setWordWrap(True);self.status.setObjectName('physical_chassis_status');layout.addWidget(self.status)
     def load_scene(self,scene):
         cfg=scene.settings.get('physical_chassis') or {}

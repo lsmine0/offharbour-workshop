@@ -21,7 +21,7 @@ import xml.etree.ElementTree as ET
 
 import numpy as np
 from .native import parse_xml, read_sections
-from .i18n import trs
+from .i18n import tr
 
 STATUS_LABELS = {'pass': 'Pass', 'warning': 'Warning', 'fail': 'Fail', 'unverified': 'Not in-game verified'}
 KNOWN_RUNTIME_FEEDBACK = 'User reported this new vehicle visible and coordinates correct, but materials/shadows abnormal; this feedback is not in-game certification of all exported files.'
@@ -549,7 +549,7 @@ if QDialog is not None:
             self.scene, self.sources = scene, sources
             self.runtime_feedback = runtime_feedback
             self.findings = []
-            self.setWindowTitle(trs('新车加载诊断 · 资源链与渲染故障'))
+            self.setWindowTitle(tr('NEW_VEHICLE_LOAD_DIAGNOSTICS_RESOURCE_CHAIN_AND_RENDERING_BR_2'))
             self.resize(1160, 780)
             layout = QVBoxLayout(self)
             note = QLabel(KNOWN_RUNTIME_FEEDBACK + '\nOffline structure passing does not mean the game fully passes; this panel only reads resources.')
@@ -561,18 +561,18 @@ if QDialog is not None:
             self.target.setCurrentIndex(2 if resource is not None else 1 if sources is not None else 0)
             form.addRow('Diagnostic object', self.target)
             row = QHBoxLayout(); self.resource_edit = QLineEdit(str(resource or ''))
-            choose = QPushButton(trs('选择资源目录')); choose.clicked.connect(self.choose_resource)
+            choose = QPushButton(tr('SELECT_RESOURCE_DIRECTORY')); choose.clicked.connect(self.choose_resource)
             row.addWidget(self.resource_edit); row.addWidget(choose); form.addRow('Resource root directory', row)
             self.vehicle_edit = QLineEdit(str(vehicle_rel or ''))
-            self.vehicle_edit.setPlaceholderText(trs('scripts/item_defs/vehicles/uk/internalName.xml（导出目录可留空以自动发现）'))
+            self.vehicle_edit.setPlaceholderText(tr('SCRIPTS_ITEM_DEFS_VEHICLES_UK_INTERNALNAME_XML_EXPORT_DIR_CA_2'))
             form.addRow('Vehicle definition relative path', self.vehicle_edit)
             layout.addLayout(form)
             controls = QHBoxLayout(); self.filter = QComboBox()
-            self.filter.addItem(trs('全部状态'), '')
+            self.filter.addItem(tr('ALL_STATUSES'), '')
             for code, label in STATUS_LABELS.items():
                 self.filter.addItem(label, code)
-            self.search = QLineEdit(); self.search.setPlaceholderText(trs('筛选路径、原因、处理方法或检查编号'))
-            run = QPushButton(trs('重新诊断')); run.clicked.connect(self.run_diagnostics)
+            self.search = QLineEdit(); self.search.setPlaceholderText(tr('FILTER_PATH_REASON_REMEDY_OR_CHECK_NUMBER'))
+            run = QPushButton(tr('RE_DIAGNOSE')); run.clicked.connect(self.run_diagnostics)
             controls.addWidget(self.filter); controls.addWidget(self.search, 1); controls.addWidget(run)
             layout.addLayout(controls)
             self.summary = QLabel(); layout.addWidget(self.summary)
@@ -585,9 +585,9 @@ if QDialog is not None:
             self.details = QPlainTextEdit(); self.details.setReadOnly(True); split.addWidget(self.details)
             split.setSizes([420, 180]); layout.addWidget(split, 1)
             bottom = QHBoxLayout()
-            copy = QPushButton(trs('复制完整报告')); copy.clicked.connect(self.copy_report)
-            save = QPushButton(trs('保存 JSON')); save.clicked.connect(self.save_json)
-            close = QPushButton(trs('关闭')); close.clicked.connect(self.accept)
+            copy = QPushButton(tr('COPY_FULL_REPORT')); copy.clicked.connect(self.copy_report)
+            save = QPushButton(tr('SAVE_JSON')); save.clicked.connect(self.save_json)
+            close = QPushButton(tr('CLOSE')); close.clicked.connect(self.accept)
             bottom.addWidget(copy); bottom.addWidget(save); bottom.addStretch(); bottom.addWidget(close); layout.addLayout(bottom)
             self.filter.currentIndexChanged.connect(self.apply_filter)
             self.search.textChanged.connect(self.apply_filter)
@@ -595,7 +595,7 @@ if QDialog is not None:
             self.run_diagnostics()
 
         def choose_resource(self):
-            path = QFileDialog.getExistingDirectory(self, trs('选择 staging/res 或实际资源目录'), self.resource_edit.text())
+            path = QFileDialog.getExistingDirectory(self, tr('SELECT_STAGING_RES_OR_THE_ACTUAL_RESOURCE_DIRECTORY_2'), self.resource_edit.text())
             if path:
                 self.resource_edit.setText(path); self.target.setCurrentIndex(2)
 
@@ -649,12 +649,12 @@ if QDialog is not None:
             QApplication.clipboard().setText(report_text(self.findings))
 
         def save_json(self):
-            path, _ = QFileDialog.getSaveFileName(self, trs('保存诊断 JSON'), 'load_diagnostics.json', 'JSON (*.json)')
+            path, _ = QFileDialog.getSaveFileName(self, tr('SAVE_DIAGNOSTIC_JSON'), 'load_diagnostics.json', 'JSON (*.json)')
             if path:
                 try:
                     Path(path).write_text(report_json(self.findings), encoding='utf-8')
                 except OSError as exc:
-                    QMessageBox.warning(self, trs('保存失败'), str(exc))
+                    QMessageBox.warning(self, tr('SAVE_FAILED_2'), str(exc))
 else:
     class LoadDiagnosticsDialog:
         def __init__(self, *args, **kwargs):

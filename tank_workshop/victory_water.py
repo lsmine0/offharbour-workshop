@@ -12,7 +12,8 @@ def _py27(root):
     override = os.environ.get('WOT_WORKSHOP_PY27')
     if override and Path(override).is_file():
         return Path(override)
-    for relative in (('核心工具与脚本', '02_核心工具', 'python27_embed', 'python.exe'),
+    for relative in (('core_tools', 'python27_embed', 'python.exe'),
+                    ('核心工具与脚本', '02_核心工具', 'python27_embed', 'python.exe'),
                     ('Core Tools & Scripts', '02_Core Tools', 'python27_embed', 'python.exe')):
         candidate = Path(root).joinpath(*relative)
         if candidate.is_file():

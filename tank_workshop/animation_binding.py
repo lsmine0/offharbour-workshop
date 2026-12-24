@@ -2,6 +2,7 @@
 import copy
 import xml.etree.ElementTree as ET
 from pathlib import Path
+from .i18n import tr
 
 OPTIONAL_STATIC_CHASSIS=('tracks','groundNodes','trackNodes','splineDesc','physicalTracks','trackThickness','trackDebris','leveredSuspension')
 
@@ -9,13 +10,13 @@ def inherit_nodes(sources,model,output_visual,overrides):
     """Keep genuine template nodes; only replace the workshop attachment transforms."""
     source_model=sources.xml(model)
     ref=source_model.findtext('nodefullVisual')
-    if not ref:raise ValueError(trs('模板模型缺少nodefullVisual: ')+model)
+    if not ref:raise ValueError(tr('TEMPLATE_MODEL_IS_MISSING_NODEFULLVISUAL')+model)
     ref=ref if ref.endswith('.visual_processed') else ref+'.visual_processed'
     reference=sources.xml(ref);root=reference.find('node')
-    if root is None:raise ValueError(trs('模板视觉缺少节点树: ')+ref)
+    if root is None:raise ValueError(tr('TEMPLATE_VISUAL_IS_MISSING_NODE_TREE')+ref)
     visual=ET.parse(output_visual).getroot();old=visual.find('node')
     tree=copy.deepcopy(root)
-    if tree.findtext('identifier')!='Scene Root':raise ValueError(trs('模板根节点不是Scene Root: ')+ref)
+    if tree.findtext('identifier')!='Scene Root':raise ValueError(tr('TEMPLATE_ROOT_NODE_IS_NOT_SCENE_ROOT')+ref)
     names={n.findtext('identifier'):n for n in tree.iter('node')}
     if old is not None:
         for child in old.findall('node'):

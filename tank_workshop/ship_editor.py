@@ -6,7 +6,7 @@ from xml.etree.ElementTree import Element
 
 import numpy as np
 from PySide6.QtCore import Qt
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
     QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout, QHBoxLayout,
     QLabel, QLineEdit, QListWidget, QListWidgetItem, QPlainTextEdit, QPushButton,
@@ -50,7 +50,7 @@ class ShipEditor(QDialog):
         self._loading = True
         self._binding_edit_id = None
         self.setObjectName('ship_editor')
-        self.setWindowTitle(trs('船舶工坊 · 离线设计'))
+        self.setWindowTitle(tr('SHIP_WORKSHOP_OFFLINE_DESIGN'))
         self.resize(1280, 800)
         root = QVBoxLayout(self)
         body = QHBoxLayout()
@@ -79,7 +79,7 @@ class ShipEditor(QDialog):
         buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Apply |
                                    QDialogButtonBox.StandardButton.Cancel, self)
         self.apply_button = buttons.button(QDialogButtonBox.StandardButton.Apply)
-        self.apply_button.setText(trs('应用到当前工程'))
+        self.apply_button.setText(tr('APPLY_TO_CURRENT_PROJECT'))
         self.apply_button.setObjectName('ship_apply')
         self.apply_button.clicked.connect(self.apply)
         buttons.rejected.connect(self.reject)
@@ -184,7 +184,7 @@ class ShipEditor(QDialog):
             xyz.addWidget(field)
             self.pivot_fields.append(field)
         bindings.addRow('Explicitly enter world pivot (m)', row)
-        self.pivot_confirmed = QCheckBox(trs('确认上述转轴由我指定（不要推断网格原点）'), self)
+        self.pivot_confirmed = QCheckBox(tr('CONFIRM_THE_ABOVE_PIVOT_IS_SPECIFIED_BY_ME_DO_NOT_INFER_GRID_2'), self)
         self.pivot_confirmed.setObjectName('ship_pivot_confirmed')
         bindings.addRow(self.pivot_confirmed)
         layout.addLayout(bindings)
@@ -193,7 +193,7 @@ class ShipEditor(QDialog):
         controls.addWidget(self._button('New mount', self.new_binding, 'ship_new_binding'))
         controls.addWidget(self._button('Delete mount', self.remove_binding, 'ship_remove_binding'))
         layout.addLayout(controls)
-        note = QLabel(trs('挂点仅保存在 ship.bindings；原始 Node.role、网格、材质与层级保持原语义。多炮塔 / 火炮通过显式父挂点建立跟随关系。'), self)
+        note = QLabel(tr('MOUNTS_ARE_SAVED_ONLY_IN_SHIP_BINDINGS_ORIGINAL_NODE_ROLE_ME_2'), self)
         note.setWordWrap(True)
         layout.addWidget(note)
 
@@ -206,7 +206,7 @@ class ShipEditor(QDialog):
         self.waterline = self._spin('ship_waterline_y_m', self.config['waterline_y_m'], -100000, 100000)
         form.addRow('Offline waterline Y (model world coordinates m)', self.waterline)
         self.waterline.valueChanged.connect(self._refresh_preview)
-        self.show_waterline = QCheckBox(trs('显示真实网格水线交点 / 探针位置'), self)
+        self.show_waterline = QCheckBox(tr('SHOW_REAL_MESH_WATERLINE_INTERSECTION_PROBE_POSITIONS_2'), self)
         self.show_waterline.setObjectName('ship_show_waterline')
         self.show_waterline.setChecked(True)
         self.show_waterline.toggled.connect(self._refresh_preview)
@@ -222,7 +222,7 @@ class ShipEditor(QDialog):
 
     def _weapons_page(self):
         layout = self._page('Ship Weapons')
-        text = QLabel(trs('选择模型对象并在“船体与挂点”页显式指定炮塔偏航轴与船炮俯仰轴。下方参数为离线武器设计；姿态预览跟随显式父挂点。'), self)
+        text = QLabel(tr('SELECT_A_MODEL_OBJECT_AND_EXPLICITLY_SPECIFY_THE_TURRET_YAW_2'), self)
         text.setWordWrap(True)
         layout.addWidget(text)
         row = QHBoxLayout()
@@ -258,7 +258,7 @@ class ShipEditor(QDialog):
         layout.addWidget(self.collision_summary)
         layout.addWidget(self._button('Import dedicated collision OBJ', self.import_collision, 'ship_import_collision'))
         layout.addWidget(self._button('Edit collision face thickness / class / position', self.edit_armor, 'ship_edit_armor'))
-        note = QLabel(trs('碰撞与外观分别选择；装甲面为设计数据。导出设计包保留逐面参数；尚无船舶复合实体或游戏碰撞构建配方。'), self)
+        note = QLabel(tr('COLLISION_AND_APPEARANCE_ARE_SELECTED_SEPARATELY_ARMOR_FACES_2'), self)
         note.setWordWrap(True)
         layout.addWidget(note)
         layout.addStretch()
@@ -275,7 +275,7 @@ class ShipEditor(QDialog):
             self.crew_counts[role] = field
             form.addRow(CREW_LABELS[role] + 'Count', field)
         layout.addLayout(form)
-        note = QLabel(trs('耐久度为船舶设计值，非宿主车辆。位置以所选船体 / 炮塔 / 船炮挂点的局部坐标保存。无船体挂点时显式使用世界 XYZ 基准；先在模型页指定所需轴。'), self)
+        note = QLabel(tr('DURABILITY_IS_A_SHIP_DESIGN_VALUE_NOT_FROM_THE_HOST_VEHICLE_2'), self)
         note.setWordWrap(True)
         layout.addWidget(note)
         layout.addWidget(self._button('Edit module durability, crew positions and follow preview', self.edit_modules, 'ship_edit_modules'))
@@ -291,11 +291,11 @@ class ShipEditor(QDialog):
         self.review_text.setReadOnly(True)
         layout.addWidget(self.review_text, 1)
         layout.addWidget(self._button('Re-check current design', self.review, 'ship_validate'))
-        self.include_obj = QCheckBox(trs('包含 OBJ / MTL 与可用贴图'), self)
+        self.include_obj = QCheckBox(tr('INCLUDE_OBJ_MTL_AND_AVAILABLE_TEXTURES_2'), self)
         self.include_obj.setChecked(True)
         layout.addWidget(self.include_obj)
         layout.addWidget(self._button('Export offline editable design ZIP', self.export_project, 'ship_export_design'))
-        note = QLabel(trs('设计包含 .wotproj、配置、检查报告；游戏运行时验证尚未完成。输出到新目录；客户端资源保持只读。取消编辑不会撤销已显式导出的独立设计包。'), self)
+        note = QLabel(tr('THE_DESIGN_INCLUDES_WOTPROJ_CONFIG_CHECK_REPORT_GAME_RUNTIME_2'), self)
         note.setWordWrap(True)
         layout.addWidget(note)
 
@@ -375,9 +375,9 @@ class ShipEditor(QDialog):
         self.preview_binding.blockSignals(True)
         self.binding_list.clear()
         self.binding_parent.clear()
-        self.binding_parent.addItem(trs('世界坐标（无父挂点）'), None)
+        self.binding_parent.addItem(tr('WORLD_COORDINATES_NO_PARENT_MOUNT'), None)
         self.preview_binding.clear()
-        self.preview_binding.addItem(trs('中立姿态'), None)
+        self.preview_binding.addItem(tr('NEUTRAL_ATTITUDE'), None)
         for binding in self.config['bindings']:
             text = '%s · %s · %d objects' % (ROLE_LABELS[binding['role']], binding['name'], len(binding['node_ids']))
             item = QListWidgetItem(text, self.binding_list)
@@ -422,7 +422,7 @@ class ShipEditor(QDialog):
 
     def bind_selection(self):
         if not self.pivot_confirmed.isChecked():
-            self.status.setText(trs('先确认你输入的世界转轴，然后构建挂点。'))
+            self.status.setText(tr('CONFIRM_THE_WORLD_PIVOT_YOU_ENTERED_FIRST_THEN_BUILD_THE_MOU_2'))
             return False
         try:
             config = self._values()
@@ -437,16 +437,16 @@ class ShipEditor(QDialog):
             return False
         self._refresh_bindings()
         self._refresh_preview()
-        self.status.setText(trs('显式转轴与部件绑定已写入此编辑副本。'))
+        self.status.setText(tr('EXPLICIT_PIVOTS_AND_COMPONENT_BINDINGS_HAVE_BEEN_WRITTEN_TO_2'))
         return True
 
     def remove_binding(self):
         key = self._binding_edit_id
         if not key:
-            self.status.setText(trs('先选择要删除的挂点。'))
+            self.status.setText(tr('SELECT_THE_MOUNT_TO_DELETE_FIRST'))
             return False
         if any(binding.get('parent_id') == key for binding in self.config['bindings']):
-            self.status.setText(trs('先重新绑定或删除子挂点。'))
+            self.status.setText(tr('REBIND_OR_DELETE_CHILD_MOUNTS_FIRST'))
             return False
         self.config['bindings'] = [binding for binding in self.config['bindings'] if binding['id'] != key]
         for marker, attachment in list(self.config['modules']['attachments'].items()):
@@ -483,7 +483,7 @@ class ShipEditor(QDialog):
         vehicle.update({key: field.text().strip() for key, field in self.vehicle_fields.items()})
         errors = validate_vehicle_settings(vehicle)
         if errors:
-            raise ValueError('\n'.join(trs(error) for error in errors))
+            raise ValueError('\n'.join(tr(error) for error in errors))
         candidate = deepcopy(self.scene)
         candidate.settings['vehicle'] = vehicle
         apply_ship_config(candidate, self._values())
@@ -554,7 +554,7 @@ class ShipEditor(QDialog):
             self.status.setText(str(exc))
 
     def import_model(self):
-        path, _ = QFileDialog.getOpenFileName(self, trs('添加船舶 OBJ / ZIP'), '', 'Model (*.obj *.zip)')
+        path, _ = QFileDialog.getOpenFileName(self, tr('ADD_SHIP_OBJ_ZIP'), '', 'Model (*.obj *.zip)')
         if not path:
             return False
         try:
@@ -572,7 +572,7 @@ class ShipEditor(QDialog):
         return True
 
     def import_collision(self):
-        path, _ = QFileDialog.getOpenFileName(self, trs('导入船舶专用碰撞 OBJ'), '', 'Collision OBJ (*.obj)')
+        path, _ = QFileDialog.getOpenFileName(self, tr('IMPORT_SHIP_DEDICATED_COLLISION_OBJ'), '', 'Collision OBJ (*.obj)')
         if not path:
             return False
         try:
@@ -590,17 +590,17 @@ class ShipEditor(QDialog):
 
     def edit_armor(self):
         if not self.scene.settings.get('armor_surfaces'):
-            self.status.setText(trs('先导入专用碰撞 OBJ，然后逐面编辑厚度与类别。'))
+            self.status.setText(tr('IMPORT_A_DEDICATED_COLLISION_OBJ_FIRST_THEN_EDIT_THICKNESS_A_2'))
             return False
         from .armor_editor import ArmorEditorDialog
         working = self.build_candidate()
         dialog = ArmorEditorDialog(self, working, surfaces=working.settings['armor_surfaces'])
-        dialog.setWindowTitle(trs('船舶 · 离线碰撞面设计'))
+        dialog.setWindowTitle(tr('SHIP_OFFLINE_COLLISION_FACE_DESIGN'))
         dialog.native_button.hide()
         dialog.obj_button.hide()
         dialog.native_export.setChecked(False)
         dialog.native_export.hide()
-        dialog.save_status_label.setText(trs('厚度、类别与位置保存在离线工程；游戏物理输出仍需船舶配方。'))
+        dialog.save_status_label.setText(tr('THICKNESS_CLASS_AND_POSITION_ARE_SAVED_IN_THE_OFFLINE_PROJEC_2'))
         try:
             if dialog.exec() != QDialog.DialogCode.Accepted:
                 return False
@@ -629,7 +629,7 @@ class ShipEditor(QDialog):
         references = [item for item in self.preview.items if item['id'] in candidate.nodes]
         dialog = InternalModulesDialog(self, health, crew, saved, references=references,
                                        parts=parts, pose_provider=provider)
-        dialog.setWindowTitle(trs('船舶 · 船员与模块设计（独立于客户端）'))
+        dialog.setWindowTitle(tr('SHIP_CREW_MODULE_DESIGN_INDEPENDENT_OF_CLIENT_2'))
         try:
             if dialog.exec() != QDialog.DialogCode.Accepted:
                 return False
@@ -664,7 +664,7 @@ class ShipEditor(QDialog):
             return {'ok': False, 'errors': [str(exc)]}
 
     def export_project(self):
-        folder = QFileDialog.getExistingDirectory(self, trs('选择设计包父目录（自动创建专属子目录）'))
+        folder = QFileDialog.getExistingDirectory(self, tr('SELECT_DESIGN_PACKAGE_PARENT_DIRECTORY_CREATES_AN_EXCLUSIVE_2'))
         if not folder:
             return False
         try:
@@ -679,7 +679,7 @@ class ShipEditor(QDialog):
 
     def apply(self):
         if getattr(self.owner, 'scene', self.original_scene) is not self.original_scene:
-            self.status.setText(trs('当前工程已切换；请重新打开船舶编辑器。'))
+            self.status.setText(tr('THE_CURRENT_PROJECT_HAS_SWITCHED_PLEASE_REOPEN_THE_SHIP_EDIT_2'))
             return False
         try:
             candidate = self.build_candidate()

@@ -7,28 +7,28 @@ import hashlib
 import re
 from collections.abc import Mapping
 
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (
     QComboBox, QDialog, QDialogButtonBox, QFormLayout, QLabel, QLineEdit,
     QSpinBox, QVBoxLayout,
 )
 
 NATION_OPTIONS = (
-    ('ussr', '苏联'), ('germany', '德国'), ('usa', '美国'), ('china', '中国'),
-    ('france', '法国'), ('uk', '英国'), ('japan', '日本'), ('czech', '捷克'),
-    ('sweden', '瑞典'), ('poland', '波兰'), ('italy', '意大利'),
+    ('ussr', 'USSR'), ('germany', 'GERMANY'), ('usa', 'USA'), ('china', 'CHINA'),
+    ('france', 'FRANCE'), ('uk', 'UK'), ('japan', 'JAPAN'), ('czech', 'CZECH'),
+    ('sweden', 'SWEDEN'), ('poland', 'POLAND'), ('italy', 'ITALY'),
 )
 CLASS_OPTIONS = (
-    ('lightTank', '轻型坦克'), ('mediumTank', '中型坦克'),
-    ('heavyTank', '重型坦克'), ('AT-SPG', '坦克歼击车'), ('SPG', '自行火炮'),
+    ('lightTank', 'LIGHT_TANK'), ('mediumTank', 'MEDIUM_TANK'),
+    ('heavyTank', 'HEAVY_TANK'), ('AT-SPG', 'TANK_DESTROYER'), ('SPG', 'SELF_PROPELLED_GUN'),
 )
 NATIONS = tuple(code for code, _ in NATION_OPTIONS)
 CLASSES = tuple(code for code, _ in CLASS_OPTIONS)
 INTERNAL_NAME_PATTERN = r'[A-Za-z][A-Za-z0-9_]{0,63}'
-LEVEL_COMPATIBILITY_NOTE = '支持制作 1–11 级车辆；老客户端不保证支持 11 级，请按目标客户端验证导出结果。'
+LEVEL_COMPATIBILITY_NOTE = 'SUPPORTS_BUILDING_TIER_1_11_VEHICLES_OLDER_CLIENTS_DO_NOT_GU'
 FIELD_LABELS = {
-    'display_name': '坦克名称', 'name': '内部资源名（ASCII）', 'nation': '国家',
-    'class': '类别', 'level': '等级', 'price': '价格', 'health': '生命值',
+    'display_name': 'TANK_NAME', 'name': 'INTERNAL_RESOURCE_NAME_ASCII', 'nation': 'NATION',
+    'class': 'CLASS', 'level': 'TIER', 'price': 'PRICE', 'health': 'HIT_POINTS',
 }
 
 
@@ -47,7 +47,7 @@ def filename_stem_from_display(display_name):
     """Return a Windows-safe filename stem that keeps the user's visible name."""
     stem = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', str(display_name).strip()).rstrip(' .')
     if not stem:
-        raise ValueError(trs('坦克名称不能是空文件名。'))
+        raise ValueError(tr('TANK_NAME_CANNOT_BE_AN_EMPTY_FILENAME_2'))
     if stem.upper() in {'CON', 'PRN', 'AUX', 'NUL', *(f'COM{i}' for i in range(1, 10)), *(f'LPT{i}' for i in range(1, 10))}:
         stem += '_'
     return stem[:120]
@@ -57,7 +57,7 @@ def default_vehicle_settings(display_name=None, *, now=None):
     """Return a fresh app-compatible string dictionary using the tank name as ID."""
     del now
     if display_name is None:
-        display_name = trs('新坦克')
+        display_name = tr('NEW_TANK')
     return {
         'name': resource_name_from_display(display_name), 'display_name': str(display_name),
         'nation': 'ussr', 'class': 'heavyTank', 'level': '1',
@@ -75,17 +75,17 @@ def validate_vehicle_settings(settings: Mapping):
     display_name = str(settings.get('display_name', '')).strip()
     name = str(settings.get('name', ''))
     if not display_name:
-        errors.append('坦克名称不能为空。')
+        errors.append('TANK_NAME_CANNOT_BE_EMPTY')
     if not re.fullmatch(INTERNAL_NAME_PATTERN, name, flags=re.ASCII):
-        errors.append('内部资源名必须是 1–64 个 ASCII 字符，以字母开头，仅含字母、数字和下划线。')
+        errors.append('INTERNAL_RESOURCE_NAME_MUST_BE_1_64_ASCII_CHARACTERS_STARTIN_2')
     if settings.get('nation') not in NATIONS:
-        errors.append('请选择有效的国家（使用国家代码）。')
+        errors.append('PLEASE_SELECT_A_VALID_NATION_USE_NATION_CODE_2')
     if settings.get('class') not in CLASSES:
-        errors.append('请选择有效的车辆类别（使用类别代码）。')
+        errors.append('PLEASE_SELECT_A_VALID_VEHICLE_CLASS_USE_CLASS_CODE_2')
     for key, minimum, maximum, message in (
-        ('level', 1, 11, '等级必须是 1–11 的整数。'),
-        ('price', 0, None, '价格必须是非负整数。'),
-        ('health', 1, None, '生命值必须是正整数。'),
+        ('level', 1, 11, 'TIER_MUST_BE_AN_INTEGER_1_11_2'),
+        ('price', 0, None, 'PRICE_MUST_BE_A_NON_NEGATIVE_INTEGER_2'),
+        ('health', 1, None, 'HIT_POINTS_MUST_BE_A_POSITIVE_INTEGER_2'),
     ):
         raw = str(settings.get(key, ''))
         if not re.fullmatch(r'[0-9]+', raw, flags=re.ASCII):
@@ -102,7 +102,7 @@ class CodeComboBox(QComboBox):
     def __init__(self, options, parent=None):
         super().__init__(parent)
         for code, label in options:
-            self.addItem(trs(label), code)
+            self.addItem(tr(label), code)
 
     def text(self):
         return self.currentData() or ''
@@ -110,7 +110,7 @@ class CodeComboBox(QComboBox):
     def setText(self, value):
         index = self.findData(str(value))
         if index < 0:
-            raise ValueError(trs('未知枚举代码：') + str(value))
+            raise ValueError(tr('UNKNOWN_ENUM_CODE') + str(value))
         self.setCurrentIndex(index)
 
 
@@ -127,7 +127,7 @@ class LevelSpinBox(QSpinBox):
     def setText(self, value):
         raw = str(value)
         if not re.fullmatch(r'[0-9]+', raw, flags=re.ASCII) or not 1 <= int(raw) <= 11:
-            raise ValueError(trs('等级必须是 1–11 的整数。'))
+            raise ValueError(tr('TIER_MUST_BE_AN_INTEGER_1_11_2'))
         self.setValue(int(raw))
 
 
@@ -161,7 +161,7 @@ class NewVehicleDialog(QDialog):
     def __init__(self, parent=None, settings=None):
         super().__init__(parent)
         self.setObjectName('new_vehicle_dialog')
-        self.setWindowTitle(trs('新建坦克工程'))
+        self.setWindowTitle(tr('NEW_TANK_PROJECT'))
         self.setMinimumWidth(440)
         self.fields = make_vehicle_fields(settings, self)
         self.vehicle = self.fields
@@ -173,9 +173,9 @@ class NewVehicleDialog(QDialog):
         layout = QVBoxLayout(self)
         form = QFormLayout()
         for key, label in FIELD_LABELS.items():
-            form.addRow(trs(label), self.fields[key])
+            form.addRow(tr(label), self.fields[key])
         layout.addLayout(form)
-        self.compatibility_label = QLabel(trs(LEVEL_COMPATIBILITY_NOTE), self)
+        self.compatibility_label = QLabel(tr(LEVEL_COMPATIBILITY_NOTE), self)
         self.compatibility_label.setObjectName('vehicle_level_note')
         self.compatibility_label.setWordWrap(True)
         layout.addWidget(self.compatibility_label)
@@ -189,9 +189,9 @@ class NewVehicleDialog(QDialog):
             parent=self,
         )
         self.buttons.setObjectName('vehicle_buttons')
-        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(trs('创建工程'))
+        self.buttons.button(QDialogButtonBox.StandardButton.Ok).setText(tr('CREATE_PROJECT'))
         self.buttons.button(QDialogButtonBox.StandardButton.Ok).setObjectName('vehicle_create')
-        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(trs('取消'))
+        self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setText(tr('CANCEL'))
         self.buttons.button(QDialogButtonBox.StandardButton.Cancel).setObjectName('vehicle_cancel')
         self.buttons.accepted.connect(self.accept)
         self.buttons.rejected.connect(self.reject)
@@ -207,7 +207,7 @@ class NewVehicleDialog(QDialog):
         # Commit pending keyboard edits before inspecting the spin box value.
         self.level_spin.interpretText()
         errors = validate_vehicle_settings(self.values())
-        self.error_label.setText('\n'.join(trs(error) for error in errors))
+        self.error_label.setText('\n'.join(tr(error) for error in errors))
         if errors:
             return
         super().accept()

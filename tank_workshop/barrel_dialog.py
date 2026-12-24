@@ -2,13 +2,13 @@
 from PySide6.QtWidgets import (QDialog, QDialogButtonBox, QDoubleSpinBox, QFormLayout,
                                QSpinBox, QTabWidget, QVBoxLayout, QWidget)
 
-from .i18n import trs
+from .i18n import tr
 
 
 class BarrelSettingsDialog(QDialog):
     def __init__(self, parent, guns, defaults):
         super().__init__(parent)
-        self.setWindowTitle(trs('单炮塔 · 多炮管设置'))
+        self.setWindowTitle(tr('SINGLE_TURRET_MULTI_BARREL_SETTINGS'))
         self.resize(460, 260)
         layout = QVBoxLayout(self)
         tabs = QTabWidget()

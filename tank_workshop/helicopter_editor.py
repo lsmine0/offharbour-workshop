@@ -4,7 +4,7 @@ import time
 import numpy as np
 import shiboken6
 from PySide6.QtCore import Qt, QTimer
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (QAbstractItemView, QCheckBox, QComboBox, QDialog,
     QDialogButtonBox, QDoubleSpinBox, QFileDialog, QFormLayout, QGroupBox,
     QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QPushButton, QScrollArea,
@@ -51,7 +51,7 @@ class HelicopterEditor(QDialog):
         self.scene = deepcopy(self.original_scene)
         self.config = default_config(self.scene)
         self.setObjectName('helicopter_editor')
-        self.setWindowTitle(trs('直升机编辑器 · 当前工程'))
+        self.setWindowTitle(tr('HELICOPTER_EDITOR_CURRENT_PROJECT'))
         self.setModal(True)
         self.resize(1280, 800)
         self._loading = True
@@ -146,10 +146,10 @@ class HelicopterEditor(QDialog):
             self.transform_fields[key] = controls
             form.addRow(label, row)
         layout.addLayout(form)
-        button = QPushButton(trs('将 OBJ / ZIP 导入当前层级'), self)
+        button = QPushButton(tr('IMPORT_OBJ_ZIP_INTO_CURRENT_HIERARCHY_2'), self)
         button.clicked.connect(self.import_model)
         layout.addWidget(button)
-        layout.addWidget(QLabel(trs('保留飞机层级；Ctrl 多选网格后在旋翼页绑定。'), self))
+        layout.addWidget(QLabel(tr('PRESERVE_AIRCRAFT_HIERARCHY_CTRL_MULTI_SELECT_MESH_THEN_BIND'), self))
 
     def _rotors_page(self):
         layout = self._page('Rotors / rotors')
@@ -162,7 +162,7 @@ class HelicopterEditor(QDialog):
             members.setSelectionMode(QAbstractItemView.SelectionMode.MultiSelection)
             members.setMaximumHeight(130)
             form.addRow('Geometry mesh (multi-select)', members)
-            bind = QPushButton(trs('在模型页 / 视口选择上绑定'), self)
+            bind = QPushButton(tr('BIND_ON_MODEL_PAGE_VIEWPORT_SELECTION_2'), self)
             bind.clicked.connect(lambda checked=False, k=key: self.bind_selection(k))
             form.addRow(bind)
             axis = QComboBox(self)
@@ -197,11 +197,11 @@ class HelicopterEditor(QDialog):
             self.fields[key] = box
             form.addRow(label, box)
         layout.addLayout(form)
-        self.animate = QCheckBox(trs('旋翼动画预览（战斗开始）'), self)
+        self.animate = QCheckBox(tr('ROTOR_ANIMATION_PREVIEW_BATTLE_START_2'), self)
         self.animate.setObjectName('rotor_animation')
         self.animate.toggled.connect(self._restart_animation)
         layout.addWidget(self.animate)
-        reset = QPushButton(trs('重新启动旋翼预览'), self)
+        reset = QPushButton(tr('RESTART_ROTOR_PREVIEW'), self)
         reset.clicked.connect(self._restart_animation)
         layout.addWidget(reset)
         layout.addStretch()
@@ -256,9 +256,9 @@ class HelicopterEditor(QDialog):
                 if axis+suffix in self.fields:
                     self.fields[axis+suffix].valueChanged.connect(
                         lambda value, mode=axis: self.set_preview_mode(mode) if self.tabs.currentIndex() == 2 else None)
-        self.pose_label = QLabel(trs('预览姿态：0 / 0 / 0°'), self)
+        self.pose_label = QLabel(tr('PREVIEW_ATTITUDE_0_0_0'), self)
         layout.insertWidget(1, self.pose_label)
-        reset = QPushButton(trs('重置姿态'), self)
+        reset = QPushButton(tr('RESET_ATTITUDE_2'), self)
         reset.clicked.connect(self.reset_pose)
         layout.addWidget(reset)
         layout.addStretch()
@@ -268,7 +268,7 @@ class HelicopterEditor(QDialog):
         layout = self._page('Downwash / effects')
         form = QFormLayout()
         values = self.config.get('downwash', {})
-        self.downwash_enabled = QCheckBox(trs('启用下洗气流'), self)
+        self.downwash_enabled = QCheckBox(tr('ENABLE_DOWNWASH_2'), self)
         self.downwash_enabled.setObjectName('downwash_enabled')
         self.downwash_enabled.setChecked(values.get('enabled', True))
         form.addRow(self.downwash_enabled)
@@ -285,7 +285,7 @@ class HelicopterEditor(QDialog):
             self.effect_fields[key] = box
             form.addRow(label, box)
         layout.addLayout(form)
-        layout.addWidget(QLabel(trs('下洗气流使用原生游戏粒子；桌面预览显示飞机姿态与旋翼，粒子效果在游戏内显示。'), self))
+        layout.addWidget(QLabel(tr('DOWNWASH_USES_NATIVE_GAME_PARTICLES_DESKTOP_PREVIEW_SHOWS_AI_2'), self))
         layout.addStretch()
 
     def enter_section(self, section):
@@ -444,10 +444,10 @@ class HelicopterEditor(QDialog):
 
     def apply(self):
         if self.mirror_sidebar._source is not None:
-            self.status.setText(trs('请先应用或取消镜像侧栏，然后应用工程修改。'))
+            self.status.setText(tr('APPLY_OR_CANCEL_THE_MIRROR_SIDEBAR_FIRST_THEN_APPLY_PROJECT_2'))
             return False
         if getattr(self.owner, 'scene', self.original_scene) is not self.original_scene:
-            self.status.setText(trs('当前工程已切换；请重新打开直升机编辑器。'))
+            self.status.setText(tr('THE_CURRENT_PROJECT_HAS_SWITCHED_PLEASE_REOPEN_THE_HELICOPTE_2'))
             return False
         try:
             candidate = self.build_candidate()
@@ -483,7 +483,7 @@ class HelicopterEditor(QDialog):
         self._refresh_preview()
 
     def import_model(self):
-        path, _ = QFileDialog.getOpenFileName(self, trs('导入直升机几何体'), '', 'Geometry (*.obj *.zip)')
+        path, _ = QFileDialog.getOpenFileName(self, tr('IMPORT_HELICOPTER_GEOMETRY_2'), '', 'Geometry (*.obj *.zip)')
         if not path:
             return
         before = deepcopy(self.scene)

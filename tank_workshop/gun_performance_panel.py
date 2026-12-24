@@ -4,7 +4,7 @@ from math import isfinite
 import re
 
 from PySide6.QtCore import QSignalBlocker, Signal, QThread, Qt, QUrl
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (
     QComboBox, QDoubleSpinBox, QFormLayout, QGroupBox, QLabel, QScrollArea,
     QSizePolicy, QSpinBox, QTabWidget, QVBoxLayout, QWidget, QPushButton, QHBoxLayout, QCompleter,
@@ -143,12 +143,12 @@ class GunPerformancePanel(QWidget):
         self.scroll_area.setWidget(body)
         layout = QVBoxLayout(body)
         layout.setContentsMargins(6, 6, 6, 6)
-        layout.addWidget(QLabel(trs('火炮性能')))
+        layout.addWidget(QLabel(tr('GUN_PERFORMANCE')))
         self.source_note = QLabel()
         self.source_note.setObjectName('gun_performance_source_note')
         self.source_note.setWordWrap(True)
         layout.addWidget(self.source_note)
-        self.sound_group = QGroupBox(trs('炮声'))
+        self.sound_group = QGroupBox(tr('GUN_SOUND'))
         sound_form = self._form(self.sound_group)
         self.sound_profile_combo = QComboBox()
         self.sound_profile_combo.setObjectName('gun_sound_profile')
@@ -192,12 +192,12 @@ class GunPerformancePanel(QWidget):
         ammo_form.addRow('Total ammo capacity (rounds)', self.max_ammo_spin)
         layout.addLayout(ammo_form)
         self.max_ammo_spin.valueChanged.connect(lambda value: self._edit('max_ammo', value))
-        self.reload_group = QGroupBox(trs('装弹时间'))
+        self.reload_group = QGroupBox(tr('GUN_LOAD_TIME_2'))
         reload_form = self._form(self.reload_group)
         self.reload_time_spin = self._double('reload_time', 'reload_time', ' seconds')
         reload_form.addRow('Load time', self.reload_time_spin)
         layout.addWidget(self.reload_group)
-        self.magazine_group = QGroupBox(trs('弹夹 / 鼓仓'))
+        self.magazine_group = QGroupBox(tr('CLIP_DRUM_2'))
         magazine_form = self._form(self.magazine_group)
         self.clip_size_spin = QSpinBox()
         self.clip_size_spin.setObjectName('clip_size')
@@ -207,9 +207,9 @@ class GunPerformancePanel(QWidget):
         self.burst_interval_spin = self._double('burst_interval', 'burst_interval', ' seconds')
         magazine_form.addRow('Short load / fire interval', self.burst_interval_spin)
         layout.addWidget(self.magazine_group)
-        self.autoreload_group = QGroupBox(trs('每发装填时间'))
+        self.autoreload_group = QGroupBox(tr('PER_ROUND_LOAD_TIME_2'))
         self.autoreload_form = self._form(self.autoreload_group)
-        order_note = QLabel(trs('按原生装填阶段顺序，第一个空弹使用最后一项；不自动排序'))
+        order_note = QLabel(tr('IN_NATIVE_LOAD_STAGE_ORDER_THE_FIRST_EMPTY_ROUND_USES_THE_LA_2'))
         order_note.setWordWrap(True)
         self.autoreload_form.addRow(order_note)
         self.reload_time_spins = []
@@ -393,7 +393,7 @@ class GunPerformancePanel(QWidget):
 
     def _run_sound_task(self, operation, callback, key=None, finished=None):
         if self._sound_sources is None:
-            self.sound_status.setText(trs('客户端音源尚未设置。'))
+            self.sound_status.setText(tr('CLIENT_SOUND_SOURCE_NOT_SET_YET_2'))
             return
         generation = self._sound_generation
         worker = _SoundWorker(operation, self._sound_sources, key)
@@ -424,7 +424,7 @@ class GunPerformancePanel(QWidget):
 
     def refresh_sounds(self):
         self._sound_generation += 1
-        self.sound_status.setText(trs('正在扫描炮声目录…'))
+        self.sound_status.setText(tr('SCANNING_GUN_SOUND_DIRECTORY'))
         self._run_sound_task('scan', self._populate_sounds)
 
     def _populate_sounds(self, entries):
@@ -458,11 +458,11 @@ class GunPerformancePanel(QWidget):
     def preview_selected_sound(self):
         key = self._selected_sound_key()
         if key is None:
-            self.sound_status.setText(trs('请在目录中选择炮声或固定口径档位以预览。'))
+            self.sound_status.setText(tr('PLEASE_SELECT_A_GUN_SOUND_OR_FIXED_CALIBER_TIER_IN_THE_DIREC_2'))
             return
         self.stop_sound()
         preview_generation = self._preview_generation
-        self.sound_status.setText(trs('正在准备预览 MP3…'))
+        self.sound_status.setText(tr('PREPARING_PREVIEW_MP3_2'))
 
         def ready(path):
             if preview_generation != self._preview_generation:
@@ -493,7 +493,7 @@ class GunPerformancePanel(QWidget):
             return
         self._sound_batch_running = True
         self.sound_convert_button.setEnabled(False)
-        self.sound_status.setText(trs('正在后台转换所有炮声 MP3…'))
+        self.sound_status.setText(tr('CONVERTING_ALL_GUN_SOUND_MP3S_IN_THE_BACKGROUND_2'))
 
         def completed(report):
             failures=report.get('errors') or []

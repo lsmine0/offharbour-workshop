@@ -2,7 +2,7 @@
 from pathlib import Path
 import tempfile
 from PySide6.QtCore import Qt
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (QApplication,QComboBox,QDialog,QHBoxLayout,QLabel,
     QListWidget,QListWidgetItem,QPlainTextEdit,QPushButton,QVBoxLayout,QMessageBox)
 from . import mod_manager
@@ -13,20 +13,20 @@ class ModManagerDialog(QDialog):
         super().__init__(parent)
         self.mods_dir=Path(mods_dir).resolve()
         self.changed=False;self.plan=None;self.rows=[];self._temporary=[]
-        self.setWindowTitle(trs('管理已装模组 · 拆分组合 / 卸载车包'))
+        self.setWindowTitle(tr('MANAGE_INSTALLED_MODS_SPLIT_COMBINATION_UNLOAD_VEHICLE_PACKA_3'))
         self.resize(780,600)
         layout=QVBoxLayout(self)
         layout.addWidget(QLabel('Mod directory: '+str(self.mods_dir)))
-        layout.addWidget(QLabel(trs('选择组合包，勾选要保留的车包。先预览重建，关闭客户端后再应用；原始包自动备份。')))
+        layout.addWidget(QLabel(tr('SELECT_A_COMBINATION_PACKAGE_TICK_THE_VEHICLE_PACKAGES_TO_KE_2')))
         self.packages=QComboBox();self.packages.setObjectName('managed_package_selector');layout.addWidget(self.packages)
         self.status=QLabel();self.status.setWordWrap(True);layout.addWidget(self.status)
         self.components=QListWidget();self.components.setObjectName('retained_mod_components');layout.addWidget(self.components)
         self.output=QPlainTextEdit();self.output.setReadOnly(True);layout.addWidget(self.output)
         actions=QHBoxLayout();layout.addLayout(actions)
-        self.refresh_button=QPushButton(trs('刷新目录'));actions.addWidget(self.refresh_button)
-        self.preview_button=QPushButton(trs('预览重建'));actions.addWidget(self.preview_button)
-        self.apply_button=QPushButton(trs('应用卸载并备份原始包'));self.apply_button.setEnabled(False);actions.addWidget(self.apply_button)
-        close=QPushButton(trs('关闭'));actions.addWidget(close)
+        self.refresh_button=QPushButton(tr('REFRESH_DIRECTORY'));actions.addWidget(self.refresh_button)
+        self.preview_button=QPushButton(tr('PREVIEW_REBUILD'));actions.addWidget(self.preview_button)
+        self.apply_button=QPushButton(tr('APPLY_UNLOAD_AND_BACK_UP_ORIGINAL_PACKAGE_2'));self.apply_button.setEnabled(False);actions.addWidget(self.apply_button)
+        close=QPushButton(tr('CLOSE'));actions.addWidget(close)
         close.clicked.connect(self.accept)
         self.refresh_button.clicked.connect(self.refresh)
         self.packages.currentIndexChanged.connect(self.select_package)
@@ -52,7 +52,7 @@ class ModManagerDialog(QDialog):
     def select_package(self,index):
         self.invalidate();self.components.clear()
         if index<0 or index>=len(self.rows):
-            self.status.setText(trs('目录中没有可识别的工坊水印包。'));self.preview_button.setEnabled(False);return
+            self.status.setText(tr('NO_IDENTIFIABLE_WORKSHOP_WATERMARK_PACKAGES_IN_THE_DIRECTORY'));self.preview_button.setEnabled(False);return
         row=self.rows[index]
         manageable=row.get('manageable',False)
         self.preview_button.setEnabled(manageable)
@@ -91,7 +91,7 @@ class ModManagerDialog(QDialog):
 
     def apply(self):
         if not self.plan:return
-        confirmation=QMessageBox.question(self,trs('确认部分卸载'),
+        confirmation=QMessageBox.question(self,tr('CONFIRM_PARTIAL_UNLOAD'),
             'Keep: '+'、'.join(self.plan.get('kept',[]))+'\nUnload: '+'、'.join(self.plan.get('removed',[]))+
             '\nThe original package will be backed up first. Confirm the client is closed before applying?',
             QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,QMessageBox.StandardButton.No)
@@ -106,7 +106,7 @@ class ModManagerDialog(QDialog):
             self.output.setPlainText(message)
             self.refresh()
         except Exception as error:
-            QMessageBox.critical(self,trs('部分卸载未完成'),str(error))
+            QMessageBox.critical(self,tr('PARTIAL_UNLOAD_NOT_COMPLETE'),str(error))
         finally:QApplication.restoreOverrideCursor()
 
     def done(self,result):

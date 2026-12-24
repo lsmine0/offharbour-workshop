@@ -10,7 +10,7 @@ import shiboken6
 from PySide6.QtWidgets import QDialog, QPushButton, QComboBox, QMenu
 
 from .core import Node, compose, set_matrix
-from .i18n import trs
+from .i18n import tr
 from .part_wizard import (PartAssemblyWizard, PITCH_STEP_INDEX, TURRET_STEP_INDEX,
                           CHASSIS_STEP_INDEX, MOBILITY_STEP_INDEX, instance_item_id)
 
@@ -61,7 +61,7 @@ class ExistingProjectEditor(PartAssemblyWizard):
         self._hydrate()
         self._ready = True
         self.native_source_checkbox.hide()
-        self.setWindowTitle(trs('编辑当前工程 · 部件与性能'))
+        self.setWindowTitle(tr('EDIT_CURRENT_PROJECT_PARTS_AND_PERFORMANCE'))
         self.stage_picker = QComboBox(self)
         self.stage_picker.setObjectName('existing_project_stage')
         for label, stage in [('Model · Hull', 0), ('Model · Chassis', 1), ('Model · Turret', 2),
@@ -72,7 +72,7 @@ class ExistingProjectEditor(PartAssemblyWizard):
         self.stage_picker.currentIndexChanged.connect(
             lambda index: self.enter_stage(self.stage_picker.itemData(index)))
         self.layout().insertWidget(0, self.stage_picker)
-        self.apply_button = QPushButton(trs('应用修改'), self)
+        self.apply_button = QPushButton(tr('APPLY_EDITS'), self)
         self.apply_button.setObjectName('existing_project_apply')
         self.apply_button.clicked.connect(self.finish)
         self.layout().itemAt(self.layout().count() - 1).layout().insertWidget(0, self.apply_button)

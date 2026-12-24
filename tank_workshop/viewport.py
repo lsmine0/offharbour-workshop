@@ -10,7 +10,8 @@ import shiboken6
 from OpenGL.GL import *
 from OpenGL.GLU import gluPerspective, gluLookAt, gluProject
 from PIL import Image
-from .i18n import trs
+from . import _none_guard  # noqa: F401  (installs the shiboken None-refcount guard)
+from .i18n import tr
 
 
 def texture_origin(item):
@@ -63,7 +64,7 @@ class Viewport(QOpenGLWidget):
             button.clicked.connect(self.toggle_projection if name=='projection' else lambda checked=False,view=name:self.set_axis_view(view))
             self.navigation_buttons[name]=button
         self._layout_navigation()
-        self.setToolTip(trs('左键选择 · 中键拖动旋转 · Shift+拖动平移 · 滚轮缩放 · F 聚焦\nG 移动 / R 旋转，X/Y/Z 锁世界轴，输入数值，Enter/左键确认，Esc/右键取消\n1 前视 / 3 右视 / 7 顶视 · Ctrl 反向 · 2/4/6/8 旋转 15° · 5 正交/透视（小键盘或主键盘）'))
+        self.setToolTip(tr('LEFT_CLICK_SELECT_MIDDLE_DRAG_ROTATE_SHIFT_DRAG_PAN_WHEEL_ZO_2'))
     def initializeGL(self):
         glEnable(GL_DEPTH_TEST); glEnable(GL_NORMALIZE); glEnable(GL_MULTISAMPLE)
         glEnable(GL_COLOR_MATERIAL); glColorMaterial(GL_FRONT_AND_BACK,GL_AMBIENT_AND_DIFFUSE)
@@ -189,12 +190,18 @@ class Viewport(QOpenGLWidget):
     def _navigation_changed(self):
         if not shiboken6.isValid(self):
             return
-        # The navigation buttons are siblings of the GL widget now, so they
-        # have an independent lifetime; a dead button wrapper aborts on
-        # setText with "none_dealloc".
-        button = self.navigation_buttons.get('projection')
-        if shiboken6.isValid(button):
-            button.setText('Ortho' if self.ortho else 'Persp')
+        # Only touch the projection button when the label actually changes;
+        # this runs on every mouse move and setText is a void-returning
+        # shiboken call that decrefs Py_None (see _none_guard).
+        text = 'Ortho' if self.ortho else 'Persp'
+        if getattr(self, '_projection_text', None) != text:
+            self._projection_text = text
+            # The navigation buttons are siblings of the GL widget now, so
+            # they have an independent lifetime; a dead button wrapper
+            # aborts on setText with "none_dealloc".
+            button = self.navigation_buttons.get('projection')
+            if shiboken6.isValid(button):
+                button.setText(text)
         if shiboken6.isValid(getattr(self, 'axis_navigator', None)):
             self.axis_navigator.update()
         self.update()

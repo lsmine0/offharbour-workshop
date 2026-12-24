@@ -53,14 +53,51 @@ def resolve_physical_chassis(scene):
         if role == 'chassis':
             candidates.append((node, part))
     instances = [i for i in scene.settings.get('assembly_instances', []) if i.get('role') == 'chassis']
+    ignored = []
     if candidates:
         groups = {}
         for node, part in candidates:
             iid = node.settings.get('instance_id')
-            groups.setdefault(str(iid) if iid else 'node:' + node.uuid, []).append((node, part))
-        if len(groups) != 1 or len(instances) > 1:
-            _fail('Physical path requires a unique native chassis instance_id; multiple independent chassis instances are not yet supported')
-        iid, nodes = next(iter(groups.items()))
+            if iid:
+                key = ('instance', str(iid))
+            else:
+                # import_part() ("Add parts", not the wizard) never sets
+                # instance_id, so every material sub-mesh node would get its
+                # own group.  Sub-meshes of one chassis share a source part
+                # and a world matrix; independent chassis placed separately
+                # differ in one of those, so group by both instead.
+                try:
+                    m = np.asarray(scene.world_matrix(node.uuid), dtype=float)
+                    wkey = tuple(m.ravel().tolist()) if m.shape == (4, 4) and np.isfinite(m).all() else None
+                except Exception:
+                    wkey = None
+                key = ('part', _identity(part) if isinstance(part, dict) else None, wkey)
+            groups.setdefault(key, []).append((node, part))
+        # Multiple groups usually mean a leftover chassis (e.g. from loading
+        # an existing project) alongside the one the user actually built.
+        # Prefer the group matching physical_chassis.source_part, else the
+        # most complete one (a real chassis import has several material
+        # sub-mesh nodes; a stale leftover has just one).  Only a genuine
+        # tie is ambiguous.
+        ignored = []
+        if len(groups) > 1:
+            wanted = cfg.get('source_part')
+            matches = [k for k, v in groups.items() if wanted and any(isinstance(p, dict) and _identity(p) == _identity(wanted) for _, p in v)]
+            if len(matches) == 1:
+                chosen = matches[0]
+            else:
+                best = max(len(v) for v in groups.values())
+                leaders = [k for k, v in groups.items() if len(v) == best]
+                if len(leaders) != 1:
+                    detail = '; '.join('%s: %d node(s)' % (k, len(v)) for k, v in groups.items())
+                    _fail('Physical path requires a unique native chassis instance; found %d group(s) (%s). Multiple independent chassis instances are not yet supported.' % (len(groups), detail))
+                chosen = leaders[0]
+            ignored = sorted(str(k) for k in groups if k != chosen)
+        else:
+            chosen = next(iter(groups))
+        nodes = groups[chosen]
+        # Report a plain string instance_id (the group key is a tuple now).
+        iid = nodes[0][0].settings.get('instance_id') or None
         matrices = [np.asarray(scene.world_matrix(n.uuid), dtype=float) for n, _ in nodes]
         if any(m.shape != (4, 4) or not np.isfinite(m).all() for m in matrices):
             _fail('Chassis world_matrix requires a finite 4x4 matrix')
@@ -109,7 +146,8 @@ def resolve_physical_chassis(scene):
             _fail('physical_chassis.scale is inconsistent with the actual instance world scale')
     offset = _vector(cfg.get('upper_body_offset', [0, 0, 0]), 'upper_body_offset')
     return {'enabled':True, 'source_part':part, 'scale':s, 'translation':matrix[:3, 3].tolist(),
-            'world_matrix':matrix.tolist(), 'scale_source':transform_source, 'upper_body_offset':offset.tolist()}
+            'world_matrix':matrix.tolist(), 'scale_source':transform_source, 'upper_body_offset':offset.tolist(),
+            **({'ignored_chassis': ignored} if ignored else {})}
 
 def _shift(element, delta, changes, label):
     before = element.text or ''

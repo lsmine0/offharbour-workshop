@@ -23,7 +23,7 @@ import shiboken6
 from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QKeySequence, QShortcut, QPainter, QPen, QBrush, QColor, QPolygonF
 from PySide6.QtCore import QPointF
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (QApplication, QCheckBox, QComboBox, QDialog, QDoubleSpinBox, QHBoxLayout,
                                QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton,
                                QSlider, QScrollArea, QVBoxLayout, QWidget)
@@ -409,7 +409,7 @@ class PartAssemblyWizard(QDialog):
         self.model_only = model_only
         self.sources = sources
         self.nation = nation
-        self.setWindowTitle(trs('按步骤挑选坦克部件'))
+        self.setWindowTitle(tr('PICK_TANK_PARTS_BY_STEP'))
         self.setObjectName('part_assembly_wizard')
         self.resize(1280, 720)
         self._step = 0
@@ -502,7 +502,7 @@ class PartAssemblyWizard(QDialog):
         search_layout.setContentsMargins(0, 0, 0, 0)
         self.search_box = QLineEdit()
         self.search_box.setObjectName('candidate_search')
-        self.search_box.setPlaceholderText(trs('搜索车辆名或部件名…'))
+        self.search_box.setPlaceholderText(tr('SEARCH_VEHICLE_NAME_OR_PART_NAME_2'))
         self.search_box.setClearButtonEnabled(True)
         self.search_box.textChanged.connect(self._filter_candidates)
         self.search_box.returnPressed.connect(self.select_first_match)
@@ -513,11 +513,11 @@ class PartAssemblyWizard(QDialog):
         search_layout.addWidget(self.search_status)
         left_layout.addWidget(self.search_row)
         left_layout.addWidget(self.candidate_list, 1)
-        self.skip_checkbox = QCheckBox(trs('无炮塔坦克（坦克歼击车）跳过此步'))
+        self.skip_checkbox = QCheckBox(tr('SKIP_THIS_STEP_FOR_A_TURRETLESS_TANK_TANK_DESTROYER_2'))
         self.skip_checkbox.setObjectName('skip_turret_checkbox')
         self.skip_checkbox.toggled.connect(self._on_skip_toggled)
         left_layout.addWidget(self.skip_checkbox)
-        self.native_source_checkbox = QCheckBox(trs('保留同车部件，仅替换同国籍主炮（原生换炮）'))
+        self.native_source_checkbox = QCheckBox(tr('KEEP_SAME_VEHICLE_PARTS_ONLY_SWAP_A_SAME_NATION_MAIN_GUN_NAT_2'))
         self.native_source_checkbox.setObjectName('native_source_checkbox')
         left_layout.addWidget(self.native_source_checkbox)
 
@@ -526,21 +526,21 @@ class PartAssemblyWizard(QDialog):
         self.pitch_panel.setObjectName('pitch_panel')
         pitch_layout = QVBoxLayout(self.pitch_panel)
         pitch_layout.setContentsMargins(0, 0, 0, 0)
-        title = QLabel(trs('炮管仰角（实时预览）'))
+        title = QLabel(tr('GUN_BARREL_ELEVATION_LIVE_PREVIEW_2'))
         title.setStyleSheet('font-weight:600')
         pitch_layout.addWidget(title)
         self.elev_slider, self.elev_value = self._pitch_row(pitch_layout, 'Elevation', 'up', ELEVATION_CAP)
         self.depress_slider, self.depress_value = self._pitch_row(pitch_layout, 'Depression', 'down', DEPRESSION_CAP)
-        self.pitch_angle_label = QLabel(trs('当前角度：0.0°'))
+        self.pitch_angle_label = QLabel(tr('CURRENT_ANGLE_0_0'))
         self.pitch_angle_label.setObjectName('pitch_angle_label')
         pitch_layout.addWidget(self.pitch_angle_label)
-        self.auto_sweep = QCheckBox(trs('自动摆动预览'))
+        self.auto_sweep = QCheckBox(tr('AUTO_SWING_PREVIEW'))
         self.auto_sweep.setObjectName('auto_sweep_checkbox')
         self.auto_sweep.setChecked(True)
         self.auto_sweep.toggled.connect(self._on_auto_sweep)
         pitch_layout.addWidget(self.auto_sweep)
         pivot_row = QHBoxLayout()
-        pivot_row.addWidget(QLabel(trs('转轴原点')))
+        pivot_row.addWidget(QLabel(tr('PIVOT_ORIGIN')))
         self.pivot_spins = []
         for axis in 'XYZ':
             spin = QDoubleSpinBox()
@@ -555,7 +555,7 @@ class PartAssemblyWizard(QDialog):
             self.pivot_spins.append(spin)
             spin.editingFinished.connect(self._finish_pivot_edit)
         pitch_layout.addLayout(pivot_row)
-        self.pitch_hint = QLabel(trs('部件位置锁定；按 G 仅移动主炮转轴原点。\n俯角/仰角输入为正值；导出时按 WoT 向下为正约定写入：minPitch = −仰角，maxPitch = −俯角。'))
+        self.pitch_hint = QLabel(tr('PART_POSITION_IS_LOCKED_PRESS_G_TO_MOVE_ONLY_THE_MAIN_GUN_PI_2'))
         self.pitch_hint.setWordWrap(True)
         pitch_layout.addWidget(self.pitch_hint)
         self.pitch_panel.setVisible(False)
@@ -568,14 +568,14 @@ class PartAssemblyWizard(QDialog):
         self.turret_panel.setObjectName('turret_panel')
         turret_layout = QVBoxLayout(self.turret_panel)
         turret_layout.setContentsMargins(0, 0, 0, 0)
-        turret_title = QLabel(trs('炮塔旋转（可设转向限制）'))
+        turret_title = QLabel(tr('TURRET_ROTATION_TRAVERSE_LIMITS_SETTABLE_2'))
         turret_title.setStyleSheet('font-weight:600')
         turret_layout.addWidget(turret_title)
         self.yaw_slider, self.yaw_value = self._yaw_row(turret_layout, 'Rotation angle', 'yaw', 0, 3600)
         self.left_slider, self.left_value = self._yaw_row(turret_layout, 'Left limit', 'left', 0, 1800)
         self.right_slider, self.right_value = self._yaw_row(turret_layout, 'Right limit', 'right', 0, 1800)
         speed_row = QHBoxLayout()
-        speed_row.addWidget(QLabel(trs('炮塔转向速度')))
+        speed_row.addWidget(QLabel(tr('TURRET_TRAVERSE_SPEED_2')))
         self.turret_speed_slider = QSlider(Qt.Orientation.Horizontal)
         self.turret_speed_slider.setObjectName('turret_speed_slider')
         self.turret_speed_slider.setRange(1, 1800)
@@ -602,16 +602,16 @@ class PartAssemblyWizard(QDialog):
                        self.turret_speed_slider):
             slider.sliderPressed.connect(self._reset_yaw_clock)
             slider.sliderReleased.connect(self._reset_yaw_clock)
-        self.yaw_angle_label = QLabel(trs('当前角度：0.0°'))
+        self.yaw_angle_label = QLabel(tr('CURRENT_ANGLE_0_0'))
         self.yaw_angle_label.setObjectName('yaw_angle_label')
         turret_layout.addWidget(self.yaw_angle_label)
-        self.yaw_auto = QCheckBox(trs('自动旋转 / 自动摆动'))
+        self.yaw_auto = QCheckBox(tr('AUTO_ROTATE_AUTO_SWING'))
         self.yaw_auto.setObjectName('yaw_auto_checkbox')
         self.yaw_auto.setChecked(True)
         self.yaw_auto.toggled.connect(self._on_yaw_auto)
         turret_layout.addWidget(self.yaw_auto)
         turret_row = QHBoxLayout()
-        turret_row.addWidget(QLabel(trs('转轴原点')))
+        turret_row.addWidget(QLabel(tr('PIVOT_ORIGIN')))
         self.turret_pivot_spins = []
         for axis in 'XYZ':
             spin = QDoubleSpinBox()
@@ -626,7 +626,7 @@ class PartAssemblyWizard(QDialog):
             self.turret_pivot_spins.append(spin)
             spin.editingFinished.connect(self._finish_pivot_edit)
         turret_layout.addLayout(turret_row)
-        self.turret_hint = QLabel(trs('部件位置锁定；按 G 仅移动炮塔转轴原点。左限 + 右限 = 360° 表示自由旋转。'))
+        self.turret_hint = QLabel(tr('PART_POSITION_IS_LOCKED_PRESS_G_TO_MOVE_ONLY_THE_TURRET_PIVO_2'))
         self.turret_hint.setWordWrap(True)
         turret_layout.addWidget(self.turret_hint)
         self.turret_panel.setVisible(False)
@@ -637,7 +637,7 @@ class PartAssemblyWizard(QDialog):
         self.chassis_panel = QWidget()
         self.chassis_panel.setObjectName('chassis_panel')
         chassis_layout = QVBoxLayout(self.chassis_panel)
-        chassis_layout.addWidget(QLabel(trs('车体转向速度（原地转向预览）')))
+        chassis_layout.addWidget(QLabel(tr('HULL_TRAVERSE_SPEED_IN_PLACE_TURNING_PREVIEW_2')))
         speed_row = QHBoxLayout()
         self.chassis_speed_slider = QSlider(Qt.Orientation.Horizontal)
         self.chassis_speed_slider.setObjectName('chassis_speed_slider')
@@ -656,16 +656,16 @@ class PartAssemblyWizard(QDialog):
         self.chassis_speed_note = QLabel()
         self.chassis_speed_note.setWordWrap(True)
         chassis_layout.addWidget(self.chassis_speed_note)
-        self.chassis_angle_label = QLabel(trs('当前角度：0.0°'))
+        self.chassis_angle_label = QLabel(tr('CURRENT_ANGLE_0_0'))
         chassis_layout.addWidget(self.chassis_angle_label)
-        self.chassis_auto = QCheckBox(trs('自动原地转向'))
+        self.chassis_auto = QCheckBox(tr('AUTO_IN_PLACE_TURNING'))
         self.chassis_auto.setChecked(True)
         self.chassis_auto.setObjectName('chassis_auto_checkbox')
         chassis_layout.addWidget(self.chassis_auto)
         self.chassis_direction = QComboBox()
         self.chassis_direction.setObjectName('chassis_direction')
-        self.chassis_direction.addItem(trs('逆时针'), 1.0)
-        self.chassis_direction.addItem(trs('顺时针'), -1.0)
+        self.chassis_direction.addItem(tr('COUNTERCLOCKWISE'), 1.0)
+        self.chassis_direction.addItem(tr('CLOCKWISE'), -1.0)
         chassis_layout.addWidget(self.chassis_direction)
         self.chassis_speed_slider.valueChanged.connect(self._on_chassis_speed_slider)
         self.chassis_speed_input.valueChanged.connect(self._on_chassis_speed_input)
@@ -684,7 +684,7 @@ class PartAssemblyWizard(QDialog):
         mobility_content = QWidget()
         self.mobility_panel.setWidget(mobility_content)
         mobility_layout = QVBoxLayout(mobility_content)
-        mobility_layout.addWidget(QLabel(trs('机动参数 · 拖动滑块实时预览')))
+        mobility_layout.addWidget(QLabel(tr('MOBILITY_PARAMETERS_DRAG_SLIDERS_FOR_LIVE_PREVIEW')))
         self.mobility_sliders = {}
         self.mobility_inputs = {}
         specs = [('forward', 'Forward top speed', 0, 200, 60, ' km/h', 1),
@@ -725,15 +725,15 @@ class PartAssemblyWizard(QDialog):
         self.mobility_ground.setObjectName('mobility_ground')
         self.mobility_ground.currentIndexChanged.connect(self._mobility_terrain_changed)
         mobility_layout.addWidget(self.mobility_ground)
-        self.mobility_reverse = QCheckBox(trs('倒车预览'))
+        self.mobility_reverse = QCheckBox(tr('REVERSE_PREVIEW'))
         mobility_layout.addWidget(self.mobility_reverse)
         self.mobility_reverse.toggled.connect(self._reset_mobility_preview)
-        self.mobility_brake = QCheckBox(trs('踩刹车（松开继续加速）'))
+        self.mobility_brake = QCheckBox(tr('PRESS_BRAKE_RELEASE_TO_KEEP_ACCELERATING_2'))
         mobility_layout.addWidget(self.mobility_brake)
-        restart = QPushButton(trs('从静止重新起步'))
+        restart = QPushButton(tr('RESTART_FROM_STANDSTILL'))
         restart.clicked.connect(self._reset_mobility_preview)
         mobility_layout.addWidget(restart)
-        mobility_layout.addWidget(QLabel(trs('由原始车辆功率、质量与滚动阻力计算；原生 Havok 性能需在游戏中对照。')))
+        mobility_layout.addWidget(QLabel(tr('CALCULATED_FROM_THE_ORIGINAL_VEHICLE_POWER_MASS_AND_ROLLING_2')))
         mobility_layout.addStretch()
         self.mobility_panel.hide()
         left_layout.addWidget(self.mobility_panel, 1)
@@ -771,26 +771,26 @@ class PartAssemblyWizard(QDialog):
         self.shortcut_hint = QLabel(SHORTCUT_HINT)
         self.shortcut_hint.setObjectName('shortcut_hint')
         right_layout.addWidget(self.shortcut_hint)
-        self.reset_camera_button = QPushButton(trs('居中重置视图'))
+        self.reset_camera_button = QPushButton(tr('CENTER_TO_RESET_VIEW_2'))
         self.reset_camera_button.setObjectName('reset_camera_button')
         self.reset_camera_button.clicked.connect(self.reset_camera)
         right_layout.addWidget(self.reset_camera_button)
         body.addWidget(right, 2)
 
-        self.status_label = QLabel(trs('请选择车体。'))
+        self.status_label = QLabel(tr('PLEASE_SELECT_A_HULL'))
         self.status_label.setObjectName('status_label')
         self.status_label.setWordWrap(True)
         root.addWidget(self.status_label)
 
         buttons = QHBoxLayout()
         buttons.addStretch()
-        self.prev_button = QPushButton(trs('上一步'))
+        self.prev_button = QPushButton(tr('PREVIOUS'))
         self.prev_button.setObjectName('prev_button')
         self.prev_button.clicked.connect(self.previous_step)
-        self.next_button = QPushButton(trs('下一步'))
+        self.next_button = QPushButton(tr('NEXT'))
         self.next_button.setObjectName('next_button')
         self.next_button.clicked.connect(self.next_step)
-        self.cancel_button = QPushButton(trs('取消'))
+        self.cancel_button = QPushButton(tr('CANCEL'))
         self.cancel_button.clicked.connect(self.reject)
         buttons.addWidget(self.prev_button)
         buttons.addWidget(self.next_button)
@@ -1057,7 +1057,7 @@ class PartAssemblyWizard(QDialog):
             self._finish_pivot_edit()
             return True
         if not self._undo_stack:
-            self.status_label.setText(trs('没有可撤销的操作。'))
+            self.status_label.setText(tr('NO_UNDOABLE_OPERATION_2'))
             return False
         state = self._undo_stack.pop()
         # A live modal holds a snapshot of the instance we are about to replace.
@@ -1082,11 +1082,11 @@ class PartAssemblyWizard(QDialog):
             self._clear_chassis_selection()
             return False
         if self.in_locked_stage():
-            self.status_label.setText(trs('删除在原点调整阶段锁定；点击“上一步”删除部件。'))
+            self.status_label.setText(tr('DELETE_IS_LOCKED_AT_THE_ORIGIN_ADJUST_STAGE_CLICK_PREVIOUS_T_2'))
             return False
         instance = self.selected_instance()
         if instance is None:
-            self.status_label.setText(trs('请先在预览中点击一个部件，然后按 X 或 Delete。'))
+            self.status_label.setText(tr('CLICK_A_PART_IN_THE_PREVIEW_FIRST_THEN_PRESS_X_OR_DELETE_2'))
             return False
         role = instance['role']
         instance_id = instance['instance_id']
@@ -1223,7 +1223,7 @@ class PartAssemblyWizard(QDialog):
             return True
         instance = self.selected_instance()
         if instance is None:
-            self.status_label.setText(trs('请先在预览中点击一个部件，然后按 G、R 或 S。'))
+            self.status_label.setText(tr('CLICK_A_PART_IN_THE_PREVIEW_FIRST_THEN_PRESS_G_R_OR_S_2'))
             return False
         letter = str(mode).upper()[:1]
         mode = 'S' if letter == 'S' else 'R' if letter == 'R' else 'G'
@@ -1351,7 +1351,7 @@ class PartAssemblyWizard(QDialog):
             instance['scale'] = list(snapshot['scale'])
             self._sync_instance_nodes(instance)
             self._update_viewport()
-            self.status_label.setText(trs('变换已取消；实例返回原始位置。'))
+            self.status_label.setText(tr('TRANSFORM_CANCELLED_THE_INSTANCE_RETURNS_TO_ITS_ORIGINAL_POS_2'))
         elif instance is not None:
             position = self._instance_world_position(instance)
             self.status_label.setText('Transform complete: %s world position (%.2f, %.2f, %.2f), rotation (%.1f, %.1f, %.1f)°, scale (%.2f, %.2f, %.2f)'
@@ -1370,14 +1370,14 @@ class PartAssemblyWizard(QDialog):
     def duplicate_selected(self):
         """Copy the selected instance in place, then keep the copy selected."""
         if self.in_locked_stage():
-            self.status_label.setText(trs('复制在原点调整阶段锁定；点击“上一步”复制部件。'))
+            self.status_label.setText(tr('COPY_IS_LOCKED_AT_THE_ORIGIN_ADJUST_STAGE_CLICK_PREVIOUS_TO_2'))
             return None
         if self.in_chassis_stage():
             self._clear_chassis_selection()
             return None
         instance = self.selected_instance()
         if instance is None:
-            self.status_label.setText(trs('请先在预览中点击一个部件，然后按 Shift+D 复制。'))
+            self.status_label.setText(tr('CLICK_A_PART_IN_THE_PREVIEW_FIRST_THEN_PRESS_SHIFT_D_TO_DUPL_2'))
             return None
         self._push_undo('Duplicate %s' % self._role_name(instance['role']))
         clone = self._add_instance(instance['role'], instance['part'],
@@ -1446,7 +1446,7 @@ class PartAssemblyWizard(QDialog):
                     and modifiers & Qt.KeyboardModifier.ShiftModifier
                     and not modal):
                 if self.in_locked_stage():
-                    self.status_label.setText(trs('复制在原点调整阶段锁定；点击“上一步”复制部件。'))
+                    self.status_label.setText(tr('COPY_IS_LOCKED_AT_THE_ORIGIN_ADJUST_STAGE_CLICK_PREVIOUS_TO_2'))
                     return True
                 self._duplicate_and_move()
                 return True
@@ -1482,7 +1482,7 @@ class PartAssemblyWizard(QDialog):
             from .component_library import parts_index
             cached = (getattr(self.sources, '_parts_index', None) or {}).get(self.nation)
             if cached is None and self.candidates_needed_unpack():
-                self.status_label.setText(trs('首次解包构建部件缓存…（仅一次；之后直接读缓存）'))
+                self.status_label.setText(tr('UNPACKING_THE_FIRST_TIME_BUILDS_THE_PART_CACHE_ONLY_ONCE_SUB_2'))
                 QApplication.processEvents()
             # One pass over the nation feeds every step; rescanning per step took
             # tens of seconds on a real client.
@@ -1657,7 +1657,7 @@ class PartAssemblyWizard(QDialog):
         role = self._role()
         chosen = self._chosen.get(role)
         if self.skip_turret and role == 'turret':
-            self.status_label.setText(trs('已跳过炮塔：主炮将安装在不可见挂点上；下一步可选择主炮。'))
+            self.status_label.setText(tr('SKIPPED_THE_TURRET_THE_MAIN_GUN_WILL_MOUNT_ON_AN_INVISIBLE_M_2'))
         elif chosen is None:
             self.status_label.setText('Please select %s.' % self._role_name(role))
         else:
@@ -1904,7 +1904,7 @@ class PartAssemblyWizard(QDialog):
             return True
         role = self._role()
         if role == 'hull' and self._chosen['hull'] is None:
-            self.status_label.setText(trs('请先选择车体。'))
+            self.status_label.setText(tr('PLEASE_SELECT_A_HULL_FIRST_2'))
             return False
         if self._step == len(STEPS) - 1:
             if self.model_only:
@@ -1934,25 +1934,25 @@ class PartAssemblyWizard(QDialog):
         parts = [self._chosen[role] for role in ('hull', 'chassis', 'turret', 'gun')
                  if self._chosen.get(role) is not None]
         if not any(p['role'] == 'hull' for p in parts):
-            self.status_label.setText(trs('没有车体，无法完成。'))
+            self.status_label.setText(tr('NO_HULL_CANNOT_FINISH'))
             return False
         barrels = self._instances_for_role('gun')
         if len(barrels) > 1 and self.native_source_checkbox.isChecked():
-            self.status_label.setText(trs('多炮管使用自由装配；请关闭原生换炮。'))
+            self.status_label.setText(tr('MULTI_BARREL_USES_FREE_ASSEMBLY_PLEASE_TURN_OFF_NATIVE_GUN_S'))
             return False
         if self.native_source_checkbox.isChecked():
             by_role = {p['role']: p for p in parts}
             same = [by_role[name] for name in ('chassis', 'hull') if name in by_role]
             if len(same) != 2 or same[0]['vehicle'] != same[1]['vehicle'] or same[0]['nation'] != same[1]['nation']:
-                self.status_label.setText(trs('原生换炮要求底盘与车体来自同一车辆。'))
+                self.status_label.setText(tr('NATIVE_GUN_SWAP_REQUIRES_THE_CHASSIS_AND_HULL_TO_COME_FROM_T_2'))
                 return False
             turret = by_role.get('turret')
             if turret is not None and (turret['vehicle'] != same[0]['vehicle'] or turret['nation'] != same[0]['nation']):
-                self.status_label.setText(trs('原生换炮要求炮塔与车体来自同一车辆；如需换炮塔，请取消勾选该选项。'))
+                self.status_label.setText(tr('NATIVE_GUN_SWAP_REQUIRES_THE_TURRET_AND_HULL_TO_BE_FROM_THE_2'))
                 return False
             gun = by_role.get('gun')
             if gun is not None and gun['nation'] != same[0]['nation']:
-                self.status_label.setText(trs('原生换炮要求主炮与车体为同一国籍。'))
+                self.status_label.setText(tr('NATIVE_GUN_SWAP_REQUIRES_THE_MAIN_GUN_TO_BE_FROM_THE_SAME_NA_2'))
                 return False
         self.selected_parts = parts
         if self.model_only:
@@ -2087,13 +2087,13 @@ class PartAssemblyWizard(QDialog):
         self.mobility_hud.show()
         self.step_label.setText(MOBILITY_STEP[1])
         self.hint_label.setText(MOBILITY_STEP[2])
-        self.shortcut_hint.setText(trs('3D 道路场景 · 鼠标环绕 · 车速随最高速度设置实时变化'))
+        self.shortcut_hint.setText(tr('3D_ROAD_SCENE_MOUSE_TO_ORBIT_VEHICLE_SPEED_CHANGES_IN_REAL_T_2'))
         for widget in (self.candidate_list, self.search_row, self.skip_checkbox,
                        self.native_source_checkbox, self.pitch_panel, self.turret_panel,
                        self.chassis_panel, self.gun_performance_panel):
             widget.hide()
         self.prev_button.setEnabled(True)
-        self.next_button.setText(trs('完成：装甲 / Havok'))
+        self.next_button.setText(tr('FINISH_ARMOR_HAVOK'))
         self._store_mobility()
         self._mobility_speed = 0.0
         self._mobility_travelled = 0.0
@@ -2105,7 +2105,7 @@ class PartAssemblyWizard(QDialog):
         self._prepare_mobility_scene()
         self._update_mobility_hud()
         self.mobility_timer.start()
-        self.status_label.setText(trs('功率 / 质量 / 滚动阻力决定加速度与可达最高速度；履带与车轮随行驶距离滚动。这是离线机动公式估算；原生 Havok 需在游戏中对照。'))
+        self.status_label.setText(tr('POWER_MASS_ROLLING_RESISTANCE_DETERMINE_ACCELERATION_AND_REA_2'))
 
     def _prepare_mobility_motion(self):
         self._mobility_motion = None
@@ -2300,7 +2300,7 @@ class PartAssemblyWizard(QDialog):
         self._clear_chassis_selection()
         self.step_label.setText(CHASSIS_STEP[1])
         self.hint_label.setText(CHASSIS_STEP[2])
-        self.shortcut_hint.setText(trs('模型与转轴锁定 · 鼠标环绕 · 调整转向速度预览以原地转向'))
+        self.shortcut_hint.setText(tr('MODEL_AND_PIVOT_LOCKED_MOUSE_TO_ORBIT_ADJUST_THE_TRAVERSE_SP_2'))
         for widget in (self.candidate_list, self.search_row, self.skip_checkbox,
                        self.native_source_checkbox, self.pitch_panel, self.turret_panel):
             widget.hide()
@@ -2309,7 +2309,7 @@ class PartAssemblyWizard(QDialog):
         self.mobility_hud.hide()
         self.preview_viewport.show()
         self.prev_button.setEnabled(True)
-        self.next_button.setText(trs('下一步：装甲 / Havok'))
+        self.next_button.setText(tr('NEXT_ARMOR_HAVOK'))
         if entering:
             self._chassis_deg = 0.0
             self._prepare_chassis_motion()
@@ -2459,7 +2459,7 @@ class PartAssemblyWizard(QDialog):
         self.pitch_panel.setVisible(False)
         self.turret_panel.setVisible(True)
         self.prev_button.setEnabled(True)
-        self.next_button.setText(trs('下一步'))
+        self.next_button.setText(tr('NEXT'))
         pivot = self.pivot_instance()
         if pivot is not None:
             self._sync_turret_pivot_spins()
@@ -2705,7 +2705,7 @@ class PartAssemblyWizard(QDialog):
         self.native_source_checkbox.setVisible(False)
         self.pitch_panel.setVisible(True)
         self.prev_button.setEnabled(True)
-        self.next_button.setText(trs('下一步'))
+        self.next_button.setText(tr('NEXT'))
         gun = self._role_instance('gun')
         if gun is not None:
             self._sync_pivot_spins()
@@ -2716,7 +2716,7 @@ class PartAssemblyWizard(QDialog):
         if self.auto_sweep.isChecked():
             self.pitch_timer.start()
         self.status_label.setText(
-            trs('炮管开始摆动：拖动仰角/俯角滑块，动画实时跟随；部件位置锁定，只能调整转轴原点。'))
+            tr('GUN_BARREL_STARTS_SWINGING_DRAG_THE_ELEVATION_DEPRESSION_SLI_2'))
 
     def _leave_pitch_step(self):
         if not hasattr(self, 'pitch_panel'):
@@ -2882,7 +2882,7 @@ class PartAssemblyWizard(QDialog):
                 self._import_instance(instance)
         self._update_viewport()
         if self._offsets.get('hidden_turret'):
-            self.status_label.setText(trs('无炮塔模式：挂点位置有主炮但无炮塔网格。'))
+            self.status_label.setText(tr('TURRETLESS_MODE_THE_MOUNT_POSITION_HAS_A_MAIN_GUN_BUT_NO_TUR_2'))
 
     def _drop_instance_nodes(self, instance_id):
         for node in self._instance_nodes.pop(instance_id, None) or []:

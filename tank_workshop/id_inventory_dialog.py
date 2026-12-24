@@ -6,7 +6,7 @@ from pathlib import Path
 import zipfile
 
 from PySide6.QtCore import Qt
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (QApplication, QDialog, QFileDialog, QHBoxLayout,
     QLabel, QLineEdit, QPushButton, QTabWidget, QTreeWidget, QTreeWidgetItem, QVBoxLayout)
 
@@ -94,7 +94,7 @@ class IDInventoryDialog(QDialog):
         self.sources, self.nation = sources, nation
         self.report = self.package_report = None
         self.setObjectName('id_inventory_dialog')
-        self.setWindowTitle(trs('已安装 ID 清单'))
+        self.setWindowTitle(tr('INSTALLED_ID_INVENTORY'))
         self.setModal(True)
         self.resize(1100, 700)
         layout = QVBoxLayout(self)
@@ -103,12 +103,12 @@ class IDInventoryDialog(QDialog):
         self.counts_label.setWordWrap(True)
         layout.addWidget(self.counts_label)
         explanation = QLabel(
-            trs('ID 保留底层阴影占用：被高层覆盖的记录仍保留，不视为空闲 ID。\n包路径冲突与 ID 冲突独立检查。同一 res/ 成员可导致整个包被忽略；例如 newIS7 与 TAP1.7 ussr 注册表同路径需单独核验包路径。'), self)
+            tr('ID_PRESERVES_LOW_LEVEL_SHADOW_ALL_OCCUPANCY_RECORDS_COVERED_2'), self)
         explanation.setWordWrap(True)
         layout.addWidget(explanation)
         self.filter_edit = QLineEdit(self)
         self.filter_edit.setObjectName('inventory_filter')
-        self.filter_edit.setPlaceholderText(trs('筛选国家 / 类型 / id / 名称 / 来源（空格分隔）'))
+        self.filter_edit.setPlaceholderText(tr('FILTER_NATION_KIND_ID_NAME_ORIGIN_SPACE_SEPARATED_2'))
         self.filter_edit.textChanged.connect(self.apply_filter)
         layout.addWidget(self.filter_edit)
         self.tabs = QTabWidget(self)
@@ -234,10 +234,10 @@ class IDInventoryDialog(QDialog):
 
     def copy_json(self):
         QApplication.clipboard().setText(self.json_text())
-        self.status_label.setText(trs('完整 JSON 已复制（包含被过滤隐藏的记录与包路径检查）。'))
+        self.status_label.setText(tr('COMPLETE_JSON_COPIED_INCLUDES_FILTER_HIDDEN_RECORDS_AND_PACK_2'))
 
     def save_json(self):
-        path, _ = QFileDialog.getSaveFileName(self, trs('保存 ID 清单 JSON'),
+        path, _ = QFileDialog.getSaveFileName(self, tr('SAVE_ID_INVENTORY_JSON'),
                                              'id_inventory.json', 'JSON (*.json)')
         if not path:
             return

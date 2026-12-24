@@ -2,7 +2,7 @@
 from copy import deepcopy
 import shiboken6
 from PySide6.QtCore import QEvent, Qt
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (QFrame, QVBoxLayout, QHBoxLayout, QLabel, QCheckBox,
     QComboBox, QPushButton, QScrollArea, QWidget, QMenu)
 from .mirror_transform import build_mirror_candidate, mirror_preview_transforms
@@ -33,7 +33,7 @@ class MirrorSidebar(QFrame):
         self.setStyleSheet('#mirror_sidebar { background:#29313d; color:#eeeeee; border:1px solid #66768a; border-radius:5px; }')
         self.setFrameShape(QFrame.Shape.StyledPanel)
         root = QVBoxLayout(self)
-        self.heading = QLabel(trs('镜像'), self)
+        self.heading = QLabel(tr('MIRROR_2'), self)
         root.addWidget(self.heading)
         scroll = QScrollArea(self); scroll.setWidgetResizable(True)
         content = QWidget(scroll); form = QVBoxLayout(content)
@@ -43,9 +43,9 @@ class MirrorSidebar(QFrame):
             box = QCheckBox(axis, self); box.setObjectName('mirror_axis_'+axis.lower())
             box.setChecked(axis == 'X'); axes.addWidget(box); self.axes[axis] = box
             box.toggled.connect(self.update_preview)
-        form.addWidget(QLabel(trs('镜像轴（可组合）'), self)); form.addLayout(axes)
+        form.addWidget(QLabel(tr('MIRROR_AXIS_COMBINABLE'), self)); form.addLayout(axes)
         self.space = QComboBox(self); self.space.setObjectName('mirror_space')
-        self.space.addItem(trs('世界坐标轴'), trs('世界')); self.space.addItem(trs('活动对象局部轴'), trs('局部'))
+        self.space.addItem(tr('WORLD_COORDINATE_AXIS'), tr('WORLD_2')); self.space.addItem(tr('ACTIVE_OBJECT_LOCAL_AXIS'), tr('LOCAL_2'))
         form.addWidget(self.space)
         self.pivot = QComboBox(self); self.pivot.setObjectName('mirror_pivot')
         for label, value in [('Midpoint of selected object axes', 'median'), ('Active object pivot', 'active'), ('World origin', 'world')]:
@@ -56,8 +56,8 @@ class MirrorSidebar(QFrame):
         self.error = QLabel('', self); self.error.setWordWrap(True); form.addWidget(self.error)
         form.addStretch(); scroll.setWidget(content); root.addWidget(scroll, 1)
         buttons = QHBoxLayout()
-        self.apply_button = QPushButton(trs('应用镜像'), self); self.apply_button.setObjectName('mirror_apply')
-        cancel = QPushButton(trs('取消'), self)
+        self.apply_button = QPushButton(tr('APPLY_MIRROR'), self); self.apply_button.setObjectName('mirror_apply')
+        cancel = QPushButton(tr('CANCEL'), self)
         buttons.addWidget(self.apply_button); buttons.addWidget(cancel); root.addLayout(buttons)
         self.apply_button.clicked.connect(self.apply)
         cancel.clicked.connect(self.cancel)
@@ -131,7 +131,7 @@ class MirrorSidebar(QFrame):
             self.viewport.set_preview_transforms(transforms)
             self._candidate = candidate
             self.apply_button.setEnabled(bool(chosen))
-            self.error.setText(trs('预览尚未写入工程；确认组合后应用。'))
+            self.error.setText(tr('PREVIEW_NOT_YET_WRITTEN_TO_PROJECT_APPLY_AFTER_CHECKING_THE_2'))
             return True
         except (ValueError, KeyError, TypeError) as exc:
             if shiboken6.isValid(self.viewport):

@@ -68,10 +68,10 @@ class LanguageDialog(QDialog):
         if not hasattr(self, 'ok_button'):
             return
         code = self.selected_language() or DEFAULT_LANGUAGE
-        self.intro.setText(text_for(code, INTRO))
-        self.ok_button.setText(text_for(code, 'Start'))
+        self.intro.setText(text_for(code, 'LANGUAGE_DIALOG_INTRO'))
+        self.ok_button.setText(text_for(code, 'BUTTON_START'))
         if self.cancel_button is not None:
-            self.cancel_button.setText(text_for(code, 'Cancel'))
+            self.cancel_button.setText(text_for(code, 'BUTTON_CANCEL'))
 
 
 def choose_language(parent=None, *, current=DEFAULT_LANGUAGE, first_run=False):

@@ -10,7 +10,7 @@ from PySide6.QtWidgets import (
     QPushButton, QRadioButton, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from .i18n import trs
+from .i18n import tr
 from .vehicle_setup import (
     CLASS_OPTIONS, NATION_OPTIONS, CodeComboBox, LevelSpinBox,
     default_vehicle_settings, validate_vehicle_settings, resource_name_from_display,
@@ -39,12 +39,12 @@ class StartupWizard(QDialog):
     def __init__(self, parent=None, prepare_base=None, source=None):
         super().__init__(parent)
         if source not in (None, 'combine', 'obj'):
-            raise ValueError(trs('source 必须是 combine、obj 或 None。'))
+            raise ValueError(tr('SOURCE_MUST_BE_COMBINE_OBJ_OR_NONE_2'))
         self._preset_source = source
         if prepare_base is not None and not callable(prepare_base):
-            raise TypeError(trs('prepare_base 必须是可调用对象或 None。'))
+            raise TypeError(tr('PREPARE_BASE_MUST_BE_A_CALLABLE_OR_NONE_2'))
         self.setObjectName('startup_wizard')
-        self.setWindowTitle(trs('坦克工坊'))
+        self.setWindowTitle(tr('TANK_WORKSHOP'))
         self.setMinimumWidth(480)
         self.mode = None
         self.prepared_base = None
@@ -76,9 +76,9 @@ class StartupWizard(QDialog):
         self.navigation.setObjectName('startup_navigation')
         navigation = QHBoxLayout(self.navigation)
         navigation.setContentsMargins(0, 0, 0, 0)
-        self.back_button = self._button(trs('上一步'), 'startup_back')
-        self.next_button = self._button(trs('下一步'), 'startup_next')
-        self.cancel_button = self._button(trs('取消'), 'startup_cancel')
+        self.back_button = self._button(tr('PREVIOUS'), 'startup_back')
+        self.next_button = self._button(tr('NEXT'), 'startup_next')
+        self.cancel_button = self._button(tr('CANCEL'), 'startup_cancel')
         navigation.addWidget(self.back_button)
         navigation.addStretch()
         navigation.addWidget(self.next_button)
@@ -117,8 +117,8 @@ class StartupWizard(QDialog):
 
     def _build_start_page(self):
         self.start_page, layout = self._page('startup_page_start')
-        self.new_button = self._button(trs('开始制作新坦克！'), 'startup_new')
-        self.edit_button = self._button(trs('修改已有坦克！'), 'startup_edit')
+        self.new_button = self._button(tr('START_BUILDING_A_NEW_TANK'), 'startup_new')
+        self.edit_button = self._button(tr('MODIFY_AN_EXISTING_TANK'), 'startup_edit')
         for button in (self.new_button, self.edit_button):
             button.setMinimumHeight(96)
             layout.addWidget(button)
@@ -126,10 +126,10 @@ class StartupWizard(QDialog):
         self.edit_button.clicked.connect(lambda: self._start('edit'))
 
     def _build_identity_page(self):
-        self.identity_page, layout = self._page('startup_page_identity', trs('先认识一下你的坦克'))
+        self.identity_page, layout = self._page('startup_page_identity', tr('FIRST_GET_TO_KNOW_YOUR_TANK'))
         self.display_name_edit = QLineEdit(self._defaults['display_name'], self.identity_page)
         self.display_name_edit.setObjectName('startup_display_name')
-        self.display_name_edit.setPlaceholderText(trs('给坦克命名'))
+        self.display_name_edit.setPlaceholderText(tr('NAME_YOUR_TANK_2'))
         self.level_spin = LevelSpinBox(self.identity_page)
         self.level_spin.setObjectName('startup_level')
         self.nation_combo = CodeComboBox(NATION_OPTIONS, self.identity_page)
@@ -144,8 +144,8 @@ class StartupWizard(QDialog):
         }
         form = QFormLayout()
         for label, key in (
-            (trs('为你的坦克命名'), 'display_name'), (trs('我们要让它待在几级'), 'level'),
-            (trs('选择国家'), 'nation'), (trs('选择坦克类型'), 'class'),
+            (tr('NAME_YOUR_TANK'), 'display_name'), (tr('WHAT_TIER_SHOULD_IT_BE'), 'level'),
+            (tr('SELECT_NATION'), 'nation'), (tr('SELECT_TANK_TYPE'), 'class'),
         ):
             form.addRow(label, self.fields[key])
         layout.addLayout(form)
@@ -156,40 +156,40 @@ class StartupWizard(QDialog):
         self.class_combo.currentIndexChanged.connect(self._identity_changed)
 
     def _build_edit_page(self):
-        self.edit_page, layout = self._page('startup_page_edit', trs('从哪里开始修改？'))
+        self.edit_page, layout = self._page('startup_page_edit', tr('WHERE_TO_START_MODIFYING'))
         self.edit_group = QButtonGroup(self.edit_page)
         self.edit_project_button = self._choice(
-            trs('打开已有工坊工程（.wotproj）'), 'startup_edit_project', layout,
+            tr('OPEN_EXISTING_WORKSHOP_PROJECT_WOTPROJ'), 'startup_edit_project', layout,
             self.edit_group, 'edit_project',
         )
         self.edit_vehicle_button = self._choice(
-            trs('从已有的游戏坦克开始'), 'startup_edit_vehicle', layout,
+            tr('START_FROM_AN_EXISTING_GAME_TANK_2'), 'startup_edit_vehicle', layout,
             self.edit_group, 'edit_vehicle',
         )
         self.edit_group.buttonClicked.connect(self._edit_choice_changed)
         layout.addStretch()
 
     def _build_source_page(self):
-        self.source_page, layout = self._page('startup_page_source', trs('坦克模型从哪里来？'))
+        self.source_page, layout = self._page('startup_page_source', tr('WHERE_DOES_THE_TANK_MODEL_COME_FROM'))
         self.source_group = QButtonGroup(self.source_page)
         self.source_obj_button = self._choice(
-            trs('导入自己的模型（OBJ）'), 'startup_source_obj', layout,
+            tr('IMPORT_YOUR_OWN_MODEL_OBJ'), 'startup_source_obj', layout,
             self.source_group, 'obj',
         )
         self.source_combine_button = self._choice(
-            trs('组合游戏中的坦克部件'), 'startup_source_combine', layout,
+            tr('ASSEMBLE_GAME_TANK_PARTS'), 'startup_source_combine', layout,
             self.source_group, 'combine',
         )
         layout.addStretch()
 
     def _build_turret_page(self):
-        self.turret_page, layout = self._page('startup_page_turret', trs('它有几座炮塔？'))
+        self.turret_page, layout = self._page('startup_page_turret', tr('HOW_MANY_TURRETS_DOES_IT_HAVE'))
         self.turret_group = QButtonGroup(self.turret_page)
         self.turret_single_button = self._choice(
-            trs('单炮塔'), 'startup_turret_single', layout, self.turret_group, 'single',
+            tr('SINGLE_TURRET'), 'startup_turret_single', layout, self.turret_group, 'single',
         )
         self.turret_multi_button = self._choice(
-            trs('多炮塔'), 'startup_turret_multi', layout, self.turret_group, 'multi',
+            tr('MULTI_TURRET'), 'startup_turret_multi', layout, self.turret_group, 'multi',
         )
         layout.addStretch()
 
@@ -224,7 +224,7 @@ class StartupWizard(QDialog):
     def _show_page(self, page):
         self.stack.setCurrentWidget(page)
         self.navigation.setVisible(page is not self.start_page)
-        self.next_button.setText(trs('进入编辑器') if page is self.turret_page else trs('下一步'))
+        self.next_button.setText(tr('ENTER_EDITOR') if page is self.turret_page else tr('NEXT'))
         self._show_error('')
         if page is self.identity_page:
             self.display_name_edit.setFocus()
@@ -238,7 +238,7 @@ class StartupWizard(QDialog):
         values = self.values()
         errors = validate_vehicle_settings(values)
         if errors:
-            self._show_error('\n'.join(trs(error) for error in errors))
+            self._show_error('\n'.join(tr(error) for error in errors))
             return False
         key = tuple(sorted(values.items()))
         if self._prepare_base is None:
@@ -254,11 +254,11 @@ class StartupWizard(QDialog):
         try:
             prepared = self._prepare_base(dict(values))
             if not isinstance(prepared, dict):
-                raise TypeError(trs('基础准备函数必须返回字典。'))
+                raise TypeError(tr('BASE_PREPARATION_FUNCTION_MUST_RETURN_A_DICT_2'))
         except Exception as exc:
             self.prepared_base = None
             self._prepared_identity = None
-            self._show_error(trs('准备基础坦克失败：') + str(exc))
+            self._show_error(tr('FAILED_TO_PREPARE_BASE_TANK') + str(exc))
             return False
         finally:
             self._preparing = False
@@ -279,7 +279,7 @@ class StartupWizard(QDialog):
         elif page is self.edit_page:
             choice = self._selected(self.edit_group)
             if choice is None:
-                self._show_error(trs('请选择要修改的坦克来源。'))
+                self._show_error(tr('PLEASE_SELECT_THE_TANK_SOURCE_TO_MODIFY'))
                 return
             self.mode = choice
             if choice == 'edit_project':
@@ -288,7 +288,7 @@ class StartupWizard(QDialog):
                 self._show_page(self.turret_page)
         elif page is self.source_page:
             if self._selected(self.source_group) is None:
-                self._show_error(trs('请选择模型来源。'))
+                self._show_error(tr('PLEASE_SELECT_THE_MODEL_SOURCE'))
                 return
             self._show_page(self.turret_page)
         elif page is self.turret_page:
@@ -321,7 +321,7 @@ class StartupWizard(QDialog):
         if page is not self.turret_page:
             return
         if self._selected(self.turret_group) is None:
-            self._show_error(trs('请选择单炮塔或多炮塔。'))
+            self._show_error(tr('PLEASE_SELECT_SINGLE_TURRET_OR_MULTI_TURRET'))
             return
         super().accept()
 

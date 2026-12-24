@@ -15,3 +15,6 @@ venv11/
 venv12/
 venv13/
 venv14/
+
+# WoT project files (large binary)
+*.wotproj

@@ -2,7 +2,7 @@
 import math
 import shiboken6
 from PySide6.QtCore import Qt, QElapsedTimer, QTimer
-from .i18n import trs
+from .i18n import tr
 from PySide6.QtWidgets import (
     QCheckBox, QDialog, QHBoxLayout, QLabel, QPushButton, QSlider,
     QSplitter, QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget,
@@ -39,7 +39,7 @@ class LandingGearTestDialog(QDialog):
         self.setWindowTitle('Fixed-wing · front/rear landing gear synchronized retraction test' if self.has_front else 'Fixed-wing · rear landing gear mirror and retraction test')
         self.resize(1400, 880)
         root = QVBoxLayout(self)
-        root.addWidget(QLabel(trs('先移动盖板；主支柱在实际打开到 60% 时才开始；收起按相反顺序。主支柱保持校准后的放下姿态。')))
+        root.addWidget(QLabel(tr('THE_COVER_MOVES_FIRST_THE_MAIN_STRUT_STARTS_WHEN_ACTUALLY_OP_2')))
         splitter = QSplitter(Qt.Orientation.Horizontal)
         self.viewport = Viewport(self)
         self.viewport.gizmo_enabled = False
@@ -59,41 +59,41 @@ class LandingGearTestDialog(QDialog):
                 item.setToolTip(pivot.name + '\nCoordinates: ' + ', '.join(f'{v:.6f}' for v in self.base_world[pivot.uuid][:3,3]))
                 self.table.setItem(row,col,item)
         self.table.resizeColumnsToContents(); side.addWidget(self.table)
-        self.progress_label = QLabel(trs('收起：0%')); side.addWidget(self.progress_label)
+        self.progress_label = QLabel(tr('RETRACTED_0')); side.addWidget(self.progress_label)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(0,1000)
         self.slider.valueChanged.connect(self.update_preview)
         self.slider.sliderPressed.connect(self.pause)
         side.addWidget(self.slider)
         row = QHBoxLayout()
-        self.retract_button = QPushButton(trs('收起 · 0°'))
+        self.retract_button = QPushButton(tr('RETRACTED_0_2'))
         self.deploy_button = QPushButton('Down · manual attitude' if self.manual else 'Down · 90°')
         self.retract_button.clicked.connect(lambda:self.set_fraction(0.))
         self.deploy_button.clicked.connect(lambda:self.set_fraction(1.))
         row.addWidget(self.retract_button); row.addWidget(self.deploy_button); side.addLayout(row)
-        self.auto_button = QPushButton(trs('自动收起')); self.auto_button.setCheckable(True)
+        self.auto_button = QPushButton(tr('AUTO_RETRACTION_2')); self.auto_button.setCheckable(True)
         self.auto_button.toggled.connect(self.toggle_animation); side.addWidget(self.auto_button)
         row = QHBoxLayout()
-        full = QPushButton(trs('查看整机')); full.clicked.connect(self.frame_all)
+        full = QPushButton(tr('VIEW_WHOLE_AIRCRAFT')); full.clicked.connect(self.frame_all)
         closeup = QPushButton('Focus all landing gear' if self.has_front else 'Focus rear landing gear'); closeup.clicked.connect(self.frame_gear)
         row.addWidget(full); row.addWidget(closeup); side.addLayout(row)
-        self.gear_only = QCheckBox(trs('仅显示绑定的起落架与转轴'))
+        self.gear_only = QCheckBox(tr('SHOW_ONLY_BOUND_LANDING_GEAR_AND_PIVOTS_2'))
         self.gear_only.toggled.connect(self.update_items); side.addWidget(self.gear_only)
         unbound = self.registry.get('unbound_members', {})
         names = [self.scene.nodes[uid].name.split(' [')[0].split('#')[-1] for side_ids in unbound.values() for uid in side_ids]
         front_note = 'Front and rear landing gear use the same clock, completing retraction simultaneously.' if self.has_front else 'Front landing gear stays in place.'
         note = QLabel('Unbound parts stay in place: ' + ('、'.join(names) if names else 'None') + '\n' + front_note + 'Preview does not rewrite node coordinates.')
         note.setWordWrap(True); side.addWidget(note)
-        self.apply_button = QPushButton(trs('应用起落架设置'))
+        self.apply_button = QPushButton(tr('APPLY_LANDING_GEAR_SETTINGS'))
         self.apply_button.setEnabled(self.pending)
         self.apply_button.clicked.connect(self.apply_binding); side.addWidget(self.apply_button)
-        close = QPushButton(trs('关闭测试')); close.clicked.connect(self.reject); side.addWidget(close)
+        close = QPushButton(tr('CLOSE_TEST')); close.clicked.connect(self.reject); side.addWidget(close)
         from PySide6.QtGui import QAction, QKeySequence
-        self.save_action = QAction(trs('保存工程'), self)
+        self.save_action = QAction(tr('SAVE_PROJECT'), self)
         self.save_action.setShortcut(QKeySequence('Ctrl+S'))
         self.save_action.triggered.connect(lambda: self.host.guard(self.save_project))
         self.addAction(self.save_action)
-        save = QPushButton(trs('保存工程 · Ctrl+S'))
+        save = QPushButton(tr('SAVE_PROJECT_CTRL_S'))
         save.clicked.connect(lambda: self.host.guard(self.save_project)); side.addWidget(save)
         splitter.addWidget(panel); splitter.setSizes([980,420]); root.addWidget(splitter)
         self.clock = QElapsedTimer(); self.phase = 0.
@@ -154,9 +154,9 @@ class LandingGearTestDialog(QDialog):
     def toggle_animation(self, playing):
         if playing:
             self.phase = self.fraction
-            self.clock.restart(); self.timer.start(); self.auto_button.setText(trs('暂停收起'))
+            self.clock.restart(); self.timer.start(); self.auto_button.setText(tr('PAUSE_RETRACTION_2'))
         else:
-            self.timer.stop(); self.auto_button.setText(trs('自动收起'))
+            self.timer.stop(); self.auto_button.setText(tr('AUTO_RETRACTION_2'))
 
     def pause(self):
         self.auto_button.setChecked(False)
