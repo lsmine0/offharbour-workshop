@@ -2732,5 +2732,7 @@
   "THE_PROJECT_HAS_UNSAVED_CHANGES_SAVE_AND_EXIT_2": "Projektet har osparade ändringar. Vill du spara och avsluta?",
   "THE_SELECTED_DIRECTORY_IS_NOT_A_VALID_WOT_CLIENT_MISSING_RES": "Den valda katalogen är inte en giltig WoT-klient (res/packages/scripts.pkg saknas).",
   "BUTTON_START": "Starta",
-  "LANGUAGE_DIALOG_INTRO": "Välj gränssnittsspråk. Du kan ändra det senare på verkstadens startsida."
+  "LANGUAGE_DIALOG_INTRO": "Välj gränssnittsspråk. Du kan ändra det senare på verkstadens startsida.",
+  "EXPORT_OVERWRITE_CONFIRM_TITLE": "Över skriv befintlig fil?",
+  "EXPORT_OVERWRITE_CONFIRM_TEXT": "Filen \"{0}\" finns redan. Vill du över skriva den?"
 }

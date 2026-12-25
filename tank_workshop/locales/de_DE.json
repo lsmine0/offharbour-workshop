@@ -2732,5 +2732,7 @@
   "THE_PROJECT_HAS_UNSAVED_CHANGES_SAVE_AND_EXIT_2": "Das Projekt enthält ungespeicherte Änderungen. Möchtest du speichern und beenden?",
   "THE_SELECTED_DIRECTORY_IS_NOT_A_VALID_WOT_CLIENT_MISSING_RES": "Das ausgewählte Verzeichnis ist kein gültiger WoT-Client (res/packages/scripts.pkg fehlt).",
   "BUTTON_START": "Starten",
-  "LANGUAGE_DIALOG_INTRO": "Bitte wählen Sie die Sprache der Oberfläche. Sie können sie später auf der Startseite der Werkstatt ändern."
+  "LANGUAGE_DIALOG_INTRO": "Bitte wählen Sie die Sprache der Oberfläche. Sie können sie später auf der Startseite der Werkstatt ändern.",
+  "EXPORT_OVERWRITE_CONFIRM_TITLE": "Vorhandene Datei überschreiben?",
+  "EXPORT_OVERWRITE_CONFIRM_TEXT": "Die Datei \"{0}\" existiert bereits. Möchten Sie sie überschreiben?"
 }

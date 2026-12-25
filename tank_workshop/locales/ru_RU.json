@@ -2732,5 +2732,7 @@
   "THE_PROJECT_HAS_UNSAVED_CHANGES_SAVE_AND_EXIT_2": "The project has unsaved changes; save and exit?",
   "THE_SELECTED_DIRECTORY_IS_NOT_A_VALID_WOT_CLIENT_MISSING_RES": "The selected directory is not a valid WoT client (missing res/packages/scripts.pkg).",
   "BUTTON_START": "Начать",
-  "LANGUAGE_DIALOG_INTRO": "Выберите язык интерфейса. его можно изменить позже на главной странице мастерской."
+  "LANGUAGE_DIALOG_INTRO": "Выберите язык интерфейса. его можно изменить позже на главной странице мастерской.",
+  "EXPORT_OVERWRITE_CONFIRM_TITLE": "Перезаписать существующий файл?",
+  "EXPORT_OVERWRITE_CONFIRM_TEXT": "Файл \"{0}\" уже существует. Перезаписать его?"
 }

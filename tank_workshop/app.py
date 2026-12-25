@@ -1515,16 +1515,17 @@ class Window(QMainWindow):
         from .vehicle_setup import filename_stem_from_display
         suggested_name=filename_stem_from_display(values['display_name'])+'.wotmod'
         mods_dir=Path(self.client_root.text())/'mods'/self.client_version.text()
-        default_name=suggested_name;serial=2
-        while (mods_dir/default_name).exists():
-            default_name=Path(suggested_name).stem+'_new'+str(serial)+Path(suggested_name).suffix;serial+=1
-        dialog_path=str(mods_dir/default_name) if mods_dir.is_dir() else suggested_name
+        dialog_path=str(mods_dir/suggested_name) if mods_dir.is_dir() else suggested_name
         output_file,_=QFileDialog.getSaveFileName(self,tr('EXPORT_A_SINGLE_TAP_COMPATIBLE_WOTMOD'),dialog_path,'WoT mod (*.wotmod)')
         if not output_file:return
-        output_parent=Path(output_file).parent
-        while (output_parent/default_name).exists():
-            default_name=Path(default_name).stem+'_new'+str(serial)+Path(default_name).suffix;serial+=1
-        output_file=str(output_parent/default_name)
+        overwrite=False
+        if Path(output_file).exists():
+            answer=QMessageBox.question(self,tr('EXPORT_OVERWRITE_CONFIRM_TITLE'),
+                tr('EXPORT_OVERWRITE_CONFIRM_TEXT').format(Path(output_file).name),
+                QMessageBox.StandardButton.Yes|QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No)
+            if answer!=QMessageBox.StandardButton.Yes:return
+            overwrite=True
         from .delivery import new_export_build_dir,publish_wotmod_only
         QApplication.setOverrideCursor(Qt.CursorShape.WaitCursor)
         try:
@@ -1590,8 +1591,7 @@ class Window(QMainWindow):
                 update_delivery_package_path(report,load['package'])
             apply_superset_load_order(report,load)
             output_file=str(Path(output_file).with_name(Path(report['wotmod']['path']).name))
-            if Path(output_file).exists():raise ValueError('The final single-package file name already exists, original file not overwritten: '+output_file)
-            report=publish_wotmod_only(report,output_file,require_tap=False)
+            report=publish_wotmod_only(report,output_file,require_tap=False,overwrite=overwrite)
             retirement={}
             if Path(output_file).resolve().parent==mods_dir.resolve():
                 from .package_installation import retire_absorbed_packages

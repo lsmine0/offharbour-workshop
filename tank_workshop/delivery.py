@@ -407,14 +407,16 @@ def new_export_build_dir():
     return Path(tempfile.mkdtemp(prefix='export_', dir=cache)) / 'build'
 
 
-def publish_wotmod_only(report, output_file, *, require_tap=False):
+def publish_wotmod_only(report, output_file, *, require_tap=False, overwrite=False):
     """Publish exactly one checked data package, preserving existing user files."""
     import shutil
     destination = Path(output_file).resolve()
     if destination.suffix.casefold() != '.wotmod':
         raise ValueError('Export file extension must be .wotmod')
-    if destination.exists():
+    if destination.exists() and not overwrite:
         raise ValueError('Export file already exists, original file unchanged, please choose another name: ' + str(destination))
+    if destination.exists() and overwrite:
+        destination.unlink()
     check = report.get('compatibility_check') or {}
     if check.get('status') != 'ready' or not (report.get('delivery') or {}).get('compatibility_checked'):
         raise ValueError('TAP/resource compatibility check not yet passed, no file delivered.')

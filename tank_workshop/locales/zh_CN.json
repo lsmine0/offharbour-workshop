@@ -2732,5 +2732,7 @@
   "THE_PROJECT_HAS_UNSAVED_CHANGES_SAVE_AND_EXIT_2": "The project has unsaved changes; save and exit?",
   "THE_SELECTED_DIRECTORY_IS_NOT_A_VALID_WOT_CLIENT_MISSING_RES": "The selected directory is not a valid WoT client (missing res/packages/scripts.pkg).",
   "BUTTON_START": "开始",
-  "LANGUAGE_DIALOG_INTRO": "请选择界面语言。稍后可以在工坊主页上更改。"
+  "LANGUAGE_DIALOG_INTRO": "请选择界面语言。稍后可以在工坊主页上更改。",
+  "EXPORT_OVERWRITE_CONFIRM_TITLE": "覆盖已存在的文件？",
+  "EXPORT_OVERWRITE_CONFIRM_TEXT": "文件 \"{0}\" 已存在。是否覆盖？"
 }

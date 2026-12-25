@@ -2732,5 +2732,7 @@
   "THE_PROJECT_HAS_UNSAVED_CHANGES_SAVE_AND_EXIT_2": "The project has unsaved changes; save and exit?",
   "THE_SELECTED_DIRECTORY_IS_NOT_A_VALID_WOT_CLIENT_MISSING_RES": "The selected directory is not a valid WoT client (missing res/packages/scripts.pkg).",
   "BUTTON_START": "Démarrer",
-  "LANGUAGE_DIALOG_INTRO": "Veuillez sélectionner la langue de l'interface. vous pouvez la changer plus tard sur la page d'accueil de l'atelier."
+  "LANGUAGE_DIALOG_INTRO": "Veuillez sélectionner la langue de l'interface. vous pouvez la changer plus tard sur la page d'accueil de l'atelier.",
+  "EXPORT_OVERWRITE_CONFIRM_TITLE": "Écraser le fichier existant ?",
+  "EXPORT_OVERWRITE_CONFIRM_TEXT": "Le fichier \"{0}\" existe déjà. Voulez-vous l'écraser ?"
 }
